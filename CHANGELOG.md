@@ -2,7 +2,7 @@
 
 All notable changes, by version. Versions follow the [roadmap](ROADMAP.md): a minor version per milestone, and until 1.0 patch versions for the builds between them.
 
-## 0.8.0 · unreleased
+## 0.7.2 · unreleased
 
 A fix from the live check of 0.7.1.
 

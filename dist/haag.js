@@ -20,7 +20,7 @@
 import { GROUNDS, HEX, ON, PEOPLE_PALETTE, discoverColors, tint } from './core/colors.js?v=1';
 import { WX_REFRESH, WX_SOURCES, discoverWeather, readWeather, weatherAlerts } from './core/weather-alerts.js?v=1';
 
-const VERSION = '0.7.1';
+const VERSION = '0.7.2';
 const MANIFEST = 'haag/v1';   // config format marker
 
 /* ------------------------------------------------------------------------
