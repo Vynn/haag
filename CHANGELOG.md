@@ -2,13 +2,18 @@
 
 All notable changes, by version. Versions follow the [roadmap](ROADMAP.md): a minor version per milestone, and until 1.0 patch versions for the builds between them.
 
-## 0.7.2 · unreleased
+## 0.7.2 · 2026-12-07
 
-A fix from the live check of 0.7.1.
+A fix from the live check of 0.7.1. A pre-release.
 
 ### Fixed
 
 - The Workshop glance's "needs attention" alert stayed on long after a problem was dealt with, sometimes for a whole print. A Bambu Lab printer keeps warnings on its error list after they're resolved, and some never clear. Now a printer needs attention only while its print is paused for a problem, and the alert goes when it resumes.
+
+### Known issues
+
+- Not yet seen on a real printer: the alert going when a paused print resumes. Checked with sample states only.
+- Still not seen on an install: an update leaving the typeface and the core's own files in the browser's cache (from 0.7.1).
 
 ## 0.7.1 · 2026-11-16
 
