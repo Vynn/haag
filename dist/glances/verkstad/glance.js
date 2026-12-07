@@ -86,8 +86,9 @@ function readBambu(r, now) {
     ? [['Left', 'left'], ['Right', 'right']].map(([label, side]) => ({ label, ...temp(`${side}_nozzle_temp`, `${side}_target_nozzle_temp`),
       active: st('active_nozzle')?.state === side }))
     : [{ label: 'Nozzle', ...temp('nozzle_temp', 'target_nozzle_temp'), active: true }];
+  const state = bambuState(st('print_status')?.state, stage, layer), error = st('print_error');
   return {
-    state: bambuState(st('print_status')?.state, stage, layer),
+    state,
     progress: num('print_progress'), layer, layers: num('total_layers'),
     ends: ending(r, now, 'remaining_time', 'end_time'),
     job: st('subtask_name')?.state || st('gcode_file')?.state || '',
@@ -96,10 +97,11 @@ function readBambu(r, now) {
       .filter(([key]) => num(key) != null).map(([key, label]) => ({ label, on: num(key) > 0 })),
     colors: filament(r.hass, r.p),
     door: st('door_open'),
-    // Its error list (any severity), a print error, or a pause it didn't ask for.
-    problem: st('hms_errors')?.state === 'on'
-      || (st('print_error')?.state === 'on' && st('print_error').attributes?.code !== CANCEL)
-      || (String(stage).startsWith('paused_') && !DELIBERATE.has(stage)),
+    // Stopped for someone: paused with a print error or in a pause stage, but
+    // not a pause it asked for. Its error list doesn't count: the printer
+    // keeps entries there long after they're dealt with, some for good.
+    problem: state === 'paused' && !DELIBERATE.has(stage)
+      && ((error?.state === 'on' && error.attributes?.code !== CANCEL) || String(stage).startsWith('paused_')),
   };
 }
 

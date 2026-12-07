@@ -185,7 +185,7 @@ The Workshop glance raises an alert per printer when its print is over, or while
 
 A printer is named by its device name. A finished or failed alert also goes when the printer's door opens, when the printer goes idle, or when its rest runs out (`rest`, 2 hours if left out). Tapped, it shows that printer. A cancelled print raises no alert: the printer shows Cancelled for its rest. Bambu Lab reports a cancel as a failure, so it raises the `failed` alert.
 
-A printer needs attention while it prints, or while it's paused, if it reports a problem: for Bambu Lab, anything on its error list, a print error, or a pause it didn't ask for (filament running out, say; a pause from you or the print file doesn't count); for PrusaLink, attention. The alert goes when the problem clears; meanwhile the printer's state shows in the warning color. OctoPrint, Dremel and Moonraker report a problem only as a failed print.
+A printer needs attention while its print is paused for a problem: for Bambu Lab, a pause with a print error, or a pause it didn't ask for (filament running out, say; a pause from you or the print file doesn't count); for PrusaLink, attention. The alert goes when the print resumes or ends; meanwhile the printer's state shows in the warning color. A Bambu Lab printer's error list doesn't count: the printer keeps entries there long after they're dealt with. OctoPrint, Dremel and Moonraker report a problem only as a failed print.
 
 ## Settings
 

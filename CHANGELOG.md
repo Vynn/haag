@@ -2,6 +2,14 @@
 
 All notable changes, by version. Versions follow the [roadmap](ROADMAP.md): a minor version per milestone, and until 1.0 patch versions for the builds between them.
 
+## 0.8.0 · unreleased
+
+A fix from the live check of 0.7.1.
+
+### Fixed
+
+- The Workshop glance's "needs attention" alert stayed on long after a problem was dealt with, sometimes for a whole print. A Bambu Lab printer keeps warnings on its error list after they're resolved, and some never clear. Now a printer needs attention only while its print is paused for a problem, and the alert goes when it resumes.
+
 ## 0.7.1 · 2026-11-16
 
 The second part of the code review and refactor: an update fetches only what changed. A pre-release.

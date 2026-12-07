@@ -113,7 +113,7 @@ The Workshop glance's alerts (`glances.verkstad.alerts`):
 |---|---|---|
 | `finished` | A print finished: information. A tap dismisses it, and the printer leaves the glance. | |
 | `failed` | A print failed: a warning. A tap dismisses it, and the printer leaves the glance. | |
-| `error` | A printer needs attention during a print: a warning. See [alerts](alerts.md#3d-printer-alerts). | 900 |
+| `error` | A printer's print is paused for a problem: a warning. See [alerts](alerts.md#3d-printer-alerts). | 900 |
 
 ## Day and night
 
