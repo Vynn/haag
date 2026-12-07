@@ -118,15 +118,32 @@ The first glance after Overview: washers, dryers, washer-dryers and dishwashers.
 - [x] The typeface, the color math and the weather alert sources each have a tag of their own, so an update fetches them again only when they change
 - [x] A check that a changed file gets a new tag
 
-## 0.8 · Irrigation glance
+## 0.8 · Kurragömma glance
 
-- [ ] Shows while watering, and shortly before a scheduled run
-- [ ] Active zone and time remaining
-- [ ] Next scheduled run
-- [ ] Skipped or delayed runs (rain, wind, freeze) with the reason
-- [ ] Controller offline or in error
+- [ ] A clock face with a hand for each person Håg follows, pointing at where they are
+- [ ] Places from Home Assistant's zones, with states in between (on the way, say) from trackers that report more, such as iCloud3
+- [ ] The face drawn from the household's own places, changing as they do
+- [ ] Each person's hand in their color from the settings
+- [ ] An easter egg: shown only while easter eggs are on
+- [ ] Layout helpers reviewed as this glance is built
 
-## 0.9 · EV charging glance
+## 0.9 · Doorbell and deliveries glance
+
+- [ ] Shows when someone is at the door, with a camera snapshot
+- [ ] A package detected at the door, until it's picked up
+- [ ] Which door
+- [ ] Only people, packages and rings, not routine motion
+- [ ] Snapshots only, nothing stored, and each camera can be turned off
+
+## 0.10 · Display care
+
+- [ ] Night dimming
+- [ ] Burn-in protection
+- [x] Light theme option (shipped in 0.1.2)
+- [ ] Settings per display
+- [ ] Round screens: what matters stays inside the circle, in every glance
+
+## 0.11 · EV charging glance
 
 - [ ] Shows while a car is plugged in or charging
 - [ ] Charging power, and energy added this session
@@ -135,39 +152,38 @@ The first glance after Overview: washers, dryers, washer-dryers and dishwashers.
 - [ ] More than one charger
 - [ ] Charger faults shown clearly
 
-## 0.10 · Doorbell and deliveries glance
+## 0.12 · Irrigation glance
 
-- [ ] Shows when someone is at the door, with a camera snapshot
-- [ ] A package detected at the door, until it's picked up
-- [ ] Which door
-- [ ] Only people, packages and rings, not routine motion
-- [ ] Snapshots only, nothing stored, and each camera can be turned off
+- [ ] Shows while watering, and shortly before a scheduled run
+- [ ] Active zone and time remaining
+- [ ] Next scheduled run
+- [ ] Skipped or delayed runs (rain, wind, freeze) with the reason
+- [ ] Controller offline or in error
 
-## 0.11 · Display care
+## 0.13 · Reach
 
-- [ ] Night dimming
-- [ ] Burn-in protection
-- [ ] Light theme option
-- [ ] Settings per display
-
-## 0.12 · Reach
-
-- [ ] Translations (24-hour time came in 0.3)
 - [ ] Accessibility review (contrast, motion, readability at a distance)
 - [ ] Supported browsers defined and tested
+- [ ] Runs smoothly on a Raspberry Pi kiosk
 - [ ] Tested on other people's Home Assistant setups
+
+## 0.14 · Localization and core cleanup
+
+- [ ] All text in one place, ready for translations contributed by the community (24-hour time came in 0.3)
+- [ ] More of the core in files of their own, each part as it settles. With more of them, their tags may be written from the files' contents by a script.
 
 ## 1.0 · Feature complete
 
 - [x] One rotation: active glances take equal turns in the order they ask, the default first; no priority. Alerts only bring up the row.
-- [ ] Stable settings format
+- [ ] Stable settings format: from 1.0, a change migrates settings instead of clearing them
 - [ ] Complete documentation
 - [ ] Listed in the default HACS and Home Assistant Marketplace catalog
+- [ ] Offered under Community dashboards when adding a dashboard in Home Assistant
 
-## Candidates (not scheduled)
+## To be determined
 
-- **More of the core in files of their own** (before 1.0): each part as it settles. With more of them, their tags may be written from the files' contents by a script.
 - **Now playing** (after 1.0): what's playing in which room, with artwork.
 - **Robot vacuum** (after 1.0): cleaning now and where, the map, stuck or in error, the dock needing attention.
+- **Aircraft overhead**: flights passing nearby, from a local ADS-B receiver or Flightradar24, with the flight, its route and height.
 - **Repetier-Server printers**: its integration is set up in YAML and registers no devices, so its printers can't be told apart on their own. Possible with a setting naming each printer's entities.
 - **Settings import and export** (revisit at 1.0): worth it if it lets glances be bundled with their settings. Home Assistant's code editor already copies settings out and in.
