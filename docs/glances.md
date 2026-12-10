@@ -7,6 +7,7 @@ Håg is its own glanceable dashboard framework, built as a Home Assistant dashbo
 - **The default glance** shows when nothing else needs the screen. Håg's is `sinnesro`, shown as Overview: the time, the weather, indoors and outdoors.
 - **Appliances** (`vitvaror`) also comes with Håg: washers, dryers, washer-dryers and dishwashers while they run, and for a while after a cycle ends.
 - **Workshop** (`verkstad`) also comes with Håg: 3D printers while they print, and for a while after a print ends, one at a time as [instances](#instances).
+- **Kurragömma** (`kurragoemma`) also comes with Håg: where everyone is, on a clock face with a hand for each person, for a while after someone arrives at or leaves a zone. It's an easter egg: it shows only while easter eggs are on.
 - **Other glances** are off until turned on. Once on, they run in the background and ask for the screen when they have something to show.
 - **Taking turns:** glances with something to show take turns with the default glance, 30 seconds each. All are equal: none cuts in, and alerts bring up only the alert row.
 
@@ -286,7 +287,6 @@ Each mixes a night and a day value (`--n-sky`, `--d-sky`, …) by `--haag-daylig
 | `edges(el)` | `el`'s visible `top` and `bottom`, from its top: text from its cap height to its baseline, graphics by their box. `data-descender="0.5"` on a text counts that share of its descender. Given a list of elements, each one's, measured together. |
 | `toSplit(el, y, distance)` | Where to put `el`, its top at `y`, so its nearest visible corner is `distance` from the split: negative on the upper side, positive on the lower. Kept inside the screen's margin. `{ x, left, clamped }`: `left` is its visible left edge, `clamped` that the margin stopped it short. |
 | `room(top, bottom, distance)` | How far a line spanning `top` to `bottom` may reach and stay `distance` from the split: rightward on the upper side, leftward on the lower. |
-| `pair(upper, lower, { stagger, clear, edges })` | Two elements side by side across the split, each a gap from it, as Overview's are. Measures once and returns `at(shift)`, giving `{ upper, lower }`, each `{ x, y, left, clamped }` with `y` its top. Centered on the middle and moved up by `shift`, `stagger` pixels apart in height; while the alert row shows, slid apart along the split to clear it by `clear` (the gap if left out). `edges`: the two's, when already measured. |
 
 Measuring makes the browser lay the page out again, which is slow. Measure several elements in one call where a helper takes a list, and don't measure the same element twice.
 
@@ -299,7 +299,7 @@ Overview and Workshop place their content the same way: blocks in two stacks, on
 | Helper | Does |
 |---|---|
 | `fitClock(time, own, block)` | Makes a clock stand-in as tall as `block` is, visible top to bottom, with AM/PM top-aligned to the numerals. `own` is the block holding the stand-in. Returns the edges of both, `[own, block]`. |
-| `starts(upper, lower, { cgap, margin, edges })` | Where the two stacks start: `up`, the visible bottom of the first upper block, and `down`, the visible top of the first lower one. With the alert row showing, `cgap` clear of it. Without it, side by side across the split: centered on the middle, or slid up just far enough for the upper block to keep `margin` (a share of the screen's shorter side) on its left. `null` when no height fits both. |
+| `starts(upper, lower, { cgap, edges })` | Where the two stacks start: `up`, the visible bottom of the first upper block, and `down`, the visible top of the first lower one. Håg pairs the two: side by side across the split, centered on the middle, or slid up just far enough for the upper block to keep a small margin on its left. With the alert row showing, they're `cgap` clear of it instead. `null` when no height fits both. `edges`: the two's, when already measured. |
 | `stack(els, from, { up, above, cgap, known, stop })` | Places blocks one after another from `from`, `cgap` apart by what's visible of them: downward from their tops, or with `up` upward from their bottoms. Each goes a gap from the split, `above` it or below. `known` is a Map of edges already measured, by block. Returns each block's place (`placed`: `{ el, x, y, edges, clamped }`) and `end`, where the next would start. With `stop`, it stops at the first block the screen's margin stops short, and returns its index as `cut`. |
 | `clockIn(time, own, x, y)` | A clock stand-in's place for `haag.clock.place`, when `own`, the block holding it, has its top-left at (`x`, `y`). |
 

@@ -4,7 +4,7 @@ const manifest = {
   name: 'sinnesro',
   element: 'haag-sinnesro',
   title: 'Overview',
-  version: '0.7.2',
+  version: '0.8.0',
   settings: [
     { key: 'appointments', type: 'number', default: 4, min: 1, step: 1, label: 'Appointments',
       help: 'The most shown; the furthest go first when space runs short' },

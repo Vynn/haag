@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurragömma Study</title>
+<!--
+  Håg: Kurragömma glance study (D159, D160; 0.8). A clock face with a hand for
+  each person, pointing at where they are: a zone, or a state between them
+  (On the Move, Lingering, Wandering, Being Cheeky). Equal sections, Home at
+  the top, the zones clockwise by distance, the states back from 11.
+
+  Direction A, the Mora clock, chosen (D160). After real Mora clocks: white
+  enamel, black painted markings, the maker's mark under the time, heavy
+  pierced hands in black, a painted wooden case with flower painting and a
+  carved crown. Each person's color sits in a ring at the tip of their hand,
+  with their monogram. In portrait, a pendulum swings in the case below the
+  dial.
+
+  Third pass: smooth, brighter enamel; three ticks between places; corner
+  flowers woven into triangles; a wider crown reaching 10 and 2 o'clock,
+  fitted to each screen; a tomte riding the pendulum; faint streaks on its
+  glass; every shadow under the hands.
+
+  Fourth pass: finer corner vines, kept clear of the crown; on a round screen
+  the crown becomes a bezel all the way round.
+
+  Fifth pass: painted flowers chosen for the crown. The fixed parts redrawn as
+  carved and painted wood: curves through few points; leaves and petals in
+  tones by which way they face the light, with fine light brush strokes; a
+  layered rose; tulips as cups; the corner flowers in low relief with a slight
+  shadow; a turned hood (rim, cove, beads); a V-cut groove in the crest; the
+  hood, crest and pendulum window casting shadows; the hood's rim shadowing
+  the enamel; thick and thin rules and four-pointed stars on the face; chips
+  in steps on the worn face.
+
+  Places (D160): zones sharing a name or a known icon share a section, unless
+  one has a Proximity entry; the screen's size sets how many sections fit;
+  past that, the zones nobody has been in for longest hide.
+
+  Names around the rim, outside the ticks, all one size (Home a step larger,
+  in bold); longer hands, a step apart, their rings swinging over the ticks;
+  the hands' shadows see-through. The worn face dropped. A small pointer past
+  each ring; at a shared place the longest hand points straight at it, the
+  others alternating left and right of it, like a zipper.
+
+  Håg's flat, cel-shaded style throughout: a hard-edged highlight on the upper
+  left, a shadow on the lower right, no gradients. Håg's split stays as a
+  slight change in the case's paint.
+
+  B and C from the first pass are kept below, set aside.
+-->
+<style>
+  @font-face { font-family: 'Haag Open Sans'; src: url('../dist/assets/open-sans.ttf'); font-weight: 300 800; }
+  @property --daylight { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+  body { --daylight: 0; --p: calc(var(--daylight) * 100%); --dropA: calc(.42 - .2 * var(--daylight)); }
+  body.animate { transition: --daylight 2.5s ease-in-out; }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #f4f4f4; color: #222; font: 14px/1.4 system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  h1 { font-size: 18px; margin: 0; }
+  h2.set { font-size: 15px; margin: 16px 0 0; color: #555; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; width: min(100%, 980px); }
+  fieldset { border: 1px solid #ccc; border-radius: 4px; margin: 0; padding: 6px 10px 8px; background: #fff; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+  legend { font-weight: 600; padding: 0 4px; }
+  fieldset button { font: inherit; padding: 3px 9px; border: 1px solid #999; background: #fff; border-radius: 3px; cursor: pointer; }
+  fieldset button[aria-pressed="true"] { background: #222; color: #fff; border-color: #222; }
+  fieldset label.wide { display: flex; gap: 6px; align-items: center; width: 100%; }
+  fieldset input[type=range] { flex: 1; min-width: 0; }
+  fieldset output { min-width: 1.5em; text-align: right; color: #555; font-variant-numeric: tabular-nums; }
+  .go { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .go button { font: inherit; font-weight: 600; padding: 6px 14px; border: 1px solid #222; background: #222; color: #fff; border-radius: 3px; cursor: pointer; }
+  .go button.quiet { background: #fff; color: #222; font-weight: 400; }
+  .go button[aria-pressed="true"].quiet { background: #ddd; }
+  #status { color: #555; font-size: 12px; min-height: 1.4em; text-align: center; max-width: 720px; }
+  p.note { max-width: 720px; color: #555; margin: 0; font-size: 12px; }
+
+  .cols { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 8px; width: min-content; }
+  .col h3 { font-size: 15px; margin: 0; }
+  .col ul { margin: 0; padding-left: 18px; font-size: 12px; color: #444; }
+  .col li { margin: 2px 0; }
+
+  /* The screen */
+  .stage { position: relative; overflow: hidden; border-radius: 6px; width: 300px; height: 300px; }
+  .stage.portrait { width: 225px; height: 400px; }
+  .stage.landscape { width: 400px; height: 225px; }
+  .stage.big { width: 400px; height: 400px; }
+  .stage.big.portrait { width: 300px; height: 533px; }
+  .stage.big.landscape { width: 533px; height: 300px; }
+  .stage.round { border-radius: 50%; }
+  .stage svg { display: block; width: 100%; height: 100%; }
+  .lab { font: 600 3.1px 'Haag Open Sans', system-ui, sans-serif; letter-spacing: .03em; }
+  .lab.m { font-size: 2.7px; letter-spacing: .06em; }
+  .lab.m.home { font-weight: 700; }
+  .time { font: 600 5px 'Haag Open Sans', system-ui, sans-serif; }
+  .time.m { font-size: 4.4px; }
+  .mark { font: 700 1.7px 'Haag Open Sans', system-ui, sans-serif; letter-spacing: .35em; }
+  .ini { font: 700 2.4px 'Haag Open Sans', system-ui, sans-serif; letter-spacing: .02em; }
+  .ini.three { font-size: 1.9px; }
+</style>
+</head>
+<body>
+<h1>Kurragömma · Mora clock, fifth pass</h1>
+
+<div class="controls">
+  <fieldset><legend>Light</legend>
+    <button data-light="0" aria-pressed="true">Night</button><button data-light="1" aria-pressed="false">Day</button>
+  </fieldset>
+  <fieldset><legend>Screen</legend>
+    <button data-shape="square" aria-pressed="true">Square</button><button data-shape="portrait" aria-pressed="false">Portrait</button><button data-shape="landscape" aria-pressed="false">Landscape</button><button data-shape="round" aria-pressed="false">Round</button>
+  </fieldset>
+  <fieldset><legend>Screen size, shorter side</legend>
+    <button data-px="320" aria-pressed="false">320 px</button><button data-px="480" aria-pressed="true">480 px</button><button data-px="800" aria-pressed="false">800 px</button>
+  </fieldset>
+  <fieldset><legend>Household</legend>
+    <label class="wide">People <input type="range" id="people" min="1" max="6" value="5"> <output id="peopleOut"></output></label>
+    <label class="wide">Zones besides Home <input type="range" id="zones" min="1" max="12" value="7"> <output id="zonesOut"></output></label>
+  </fieldset>
+  <fieldset><legend>Trackers</legend>
+    <button data-tracker="none" aria-pressed="false">None</button><button data-tracker="proximity" aria-pressed="true">Proximity</button><button data-tracker="icloud3" aria-pressed="false">iCloud3</button>
+  </fieldset>
+  <fieldset><legend>Labels and motion</legend>
+    <button data-lang="0" aria-pressed="true">English</button><button data-lang="1" aria-pressed="false">Swedish</button>
+    <label class="wide"><input type="checkbox" id="reduce"> Reduce motion</label>
+  </fieldset>
+</div>
+
+<div class="go">
+  <button id="move">Someone moves</button>
+  <button id="home" class="quiet">Everyone home</button>
+  <button id="shuffle" class="quiet">Shuffle</button>
+  <button id="auto" class="quiet" aria-pressed="false">Move every 5 s</button>
+</div>
+<div id="status" role="status"></div>
+<p class="note" id="sections"></p>
+
+<div class="cols">
+  <section class="col">
+    <div class="stage big" id="moraClean"></div>
+  </section>
+</div>
+
+<p class="note">The case's painted wood fills the screen; Håg's split is a slight change in its paint. Flowers fill the corners, as far as each corner allows; a round screen has none. The carved crown reaches from 10 to 2 o'clock and is only as tall as the screen allows above the dial: with a brass finial in portrait, lower and without one in square and landscape. On a round screen it becomes a bezel all the way round. Flowers are painted along it, a rose at the top. The corner flowers stop short of the crown. The pendulum swings in portrait only, with a tomte riding it, and stops with reduced motion. Hands are black, each with its person's color in a ring at the tip, with a monogram of up to three letters from their name. Each hand casts a hard shadow. The time sits where the village name goes, with Håg as the maker's mark.</p>
+
+<h2 class="set">Set aside: B and C from the first pass</h2>
+<div class="cols">
+  <section class="col">
+    <h3>B · Kurbits</h3>
+    <div class="stage" id="kurbits"></div>
+  </section>
+  <section class="col">
+    <h3>C · Tomte and Dala horse</h3>
+    <div class="stage" id="folk"></div>
+  </section>
+</div>
+
+<p class="note">Places: equal sections, Home at the top. The zones run clockwise by distance from Home, so the angle from 12 follows distance; the states run back from 11: On the Move, Lingering, Wandering, Being Cheeky. Without Proximity or iCloud3 only Wandering and Being Cheeky can happen, so only they show. Zones with the same name (ignoring case and spaces at either end), or the same icon from Håg's table, share a section; a zone with a Proximity entry stays on its own. The screen's size sets how many sections fit, up to 12: labels never go below 10 px (a study value), and the longest state name must fit its section. The floor is Home, the states shown and one zone. Past the limit, the zones nobody has been in for longest hide, the nearest first on a tie; a zone someone is in never hides. The names sit outside the ticks and share one size: the largest at which every name fits, down to 70%; a name still too long is cut short. Home is bold and a step larger, centred on the same circle. Each person's hand has its own length and ends in a small pointer past its ring. Where people share a place, the longest hand points straight at it and the shorter ones alternate left and right of it at one angle, like the teeth of a zipper. Swedish labels change Home, the states and the group words (drafts, for a native speaker to check); zones keep their Home Assistant names. The sample zones are made up. The time follows Home Assistant's 12- or 24-hour setting in the build; here it's 24-hour.</p>
+
+<script>
+// Placeholders: Håg's six people colors (night, day), in turn.
+const PEOPLE = [
+  ['Alex Berg', '#ED914C', '#7A3C00'], ['Sam Lind', '#8DBC58', '#365501'], ['Robin Ek', '#10C4BC', '#025653'],
+  ['Kim Ström', '#54B3FD', '#025081'], ['Noa Ann Holm', '#B298F9', '#5B369E'], ['Eli Dahl', '#E486C6', '#87216E'],
+];
+// A monogram: the first letter of each word of a name, up to three.
+const monogram = name => name.split(/\s+/).slice(0, 3).map(w => w[0]).join('').toUpperCase();
+// Sample zones, made up, in the order the Zones slider adds them: name, icon,
+// km from Home, days since someone was there (null: not in the last 10), and
+// whether a Proximity entry watches it. They show each rule: two schools
+// share an icon, two parks a name; Hillcrest has Proximity, so it stays
+// apart; the house icon never groups; the library's name is cut short.
+const ZONES = [
+  { id: 'z1', name: 'Northside', icon: 'school', km: 2, seen: 0 },
+  { id: 'z2', name: 'Office', icon: 'briefcase', km: 4, seen: 0 },
+  { id: 'z3', name: 'Riverside', icon: 'school', km: 9, seen: 1 },
+  { id: 'z4', name: 'Cabin', icon: 'home', km: 140, seen: 6 },
+  { id: 'z5', name: 'Park', icon: 'tree', km: 6, seen: 2 },
+  { id: 'z6', name: 'park ', icon: 'pine-tree', km: 7, seen: 5 },
+  { id: 'z7', name: 'Market', icon: 'store', km: 3, seen: 3 },
+  { id: 'z8', name: 'Coast', icon: 'beach', km: 480, seen: null },
+  { id: 'z9', name: 'Hillcrest', icon: 'school', km: 12, seen: 4, prox: true },
+  { id: 'z10', name: 'Westfield Community Library', icon: 'library', km: 8, seen: 8 },
+  { id: 'z11', name: 'Harbor', icon: 'anchor', km: 22, seen: null },
+  { id: 'z12', name: 'Gym', icon: 'dumbbell', km: 5, seen: 2 },
+];
+// Håg's words for built-in icons, for a group that shares one (English,
+// Swedish). The house icon is left out: a "Homes" group would be wrong.
+const ICONS = { school: ['School', 'Skola'], briefcase: ['Work', 'Jobb'], store: ['Shop', 'Affär'], dumbbell: ['Gym', 'Gym'] };
+// Home and the states. Swedish: drafts, for a native speaker to check.
+const FIXED = { home: ['Home', 'Hemma'], move: ['On the Move', 'I rörelse'], linger: ['Lingering', 'Dröjer kvar'],
+  wander: ['Wandering', 'Vandrar'], cheeky: ['Being Cheeky', 'Busar'] };
+// The states, clockwise after the zones, so On the Move ends beside Home.
+const STATES = ['cheeky', 'wander', 'linger', 'move'];
+const SHAPES = { square: [100, 100], round: [100, 100], portrait: [100, 177.78], landscape: [177.78, 100] };
+
+// Colors as [night, day]; each becomes a CSS variable that follows the light.
+const COLORS = {
+  sky: ['#10162A', '#7CC8F2'], home: ['#1E2433', '#F6FAFF'],
+  ink: ['#EFE6D4', '#2A2A33'], ink2: ['#A9B0C2', '#5A5E6E'], face: ['#283247', '#F5EEDF'],
+  // A · Mora clock: the painted case, the hood, the enamel, the iron hands.
+  caseA: ['#223044', '#C7D5D6'], caseB: ['#1C2738', '#BBCBCC'],
+  hood: ['#2C3B50', '#A9BEC1'], hoodHi: ['#3B4D66', '#CFDCDC'], hoodLo: ['#1D2737', '#8EA5A9'],
+  bead: ['#6E7F98', '#E4ECEA'], beadHi: ['#8E9FB6', '#FFFFFF'], beadLo: ['#4A5A72', '#BCCBCB'],
+  enamel: ['#D6CFBF', '#FCFAF4'], enamelHi: ['#E4DED1', '#FFFFFF'], enamelLo: ['#BCB4A3', '#E8E2D5'],
+  // cast: the hands' shadows, at half opacity as dark as shade on the enamel.
+  shade: ['#ABA393', '#DAD3C5'], cast: ['#807767', '#B8AC96'],
+  mInk: ['#16161B', '#1E1E24'], mInkHi: ['#3A3A44', '#4A4A55'], mono: ['#16161B', '#F6F1E6'],
+  brass: ['#9C7C38', '#C9A24A'], brassHi: ['#BE9C52', '#E8C96E'], brassLo: ['#6E5626', '#9A7A2C'],
+  glass: ['#151D2A', '#8FA3A8'], glassHi: ['#202B3E', '#A3B5B9'], glassLo: ['#0D131D', '#7D9196'],
+  drop: ['#04070D', '#29393D'], liner: ['#E3D9C3', '#FFF8E8'],
+  tulip: ['#D8CFBD', '#F4EEE2'], tulipHi: ['#EAE3D5', '#FFFFFF'], tulipLo: ['#B3A994', '#DCD5C6'],
+  bluef: ['#7AA0CC', '#2F5E8F'], bluefHi: ['#A2C1E3', '#4F80B5'], bluefLo: ['#5A7DA8', '#1F466F'],
+  rose: ['#C25B4E', '#C2412F'], roseHi: ['#DB7B6C', '#E0705C'], roseLo: ['#8E3B33', '#8C2A1E'], roseCup: ['#6A2622', '#701E16'],
+  leaf: ['#5E8A5C', '#4C7A45'], leafHi: ['#7CA678', '#6A9A60'], leafLo: ['#3F6440', '#355A31'],
+  // B · Kurbits
+  red: ['#B2483F', '#B5332A'], redHi: ['#CF6B60', '#D9584C'], redLo: ['#82332D', '#84231C'],
+  ochre: ['#C29A45', '#DCA73F'], ochreHi: ['#DDB868', '#F0C866'], ochreLo: ['#8E6F2E', '#A87A26'],
+  green: ['#4F8160', '#3D7A4E'], greenHi: ['#6E9E7C', '#5C9A6C'], greenLo: ['#355A43', '#2A5737'],
+  blue: ['#4B74A3', '#2F5E8F'], blueHi: ['#6D93C0', '#4F7FB3'], blueLo: ['#33527A', '#1F4268'],
+  comma: ['#EDE3CF', '#FFF7E8'],
+  // C · Tomte and Dala horse
+  falu: ['#8A3A32', '#9E2F25'], faluHi: ['#A8544A', '#C04A3D'], faluLo: ['#63271F', '#701F17'],
+  trim: ['#E9DFCB', '#FFF6E6'], spruce: ['#2B4C43', '#2F6148'], spruceLo: ['#1C352F', '#214633'],
+  trunk: ['#4A3A2E', '#6B4A32'], roof: ['#3B3F4A', '#3D3A3A'], window: ['#F4C15A', '#BFD9E8'],
+  hat: ['#B5443A', '#C0392B'], hatHi: ['#D2685C', '#E05A4A'], hatLo: ['#84302A', '#8C261C'],
+  beard: ['#D9D3C7', '#EFEAE0'], nose: ['#E3A08A', '#E89A80'], coat: ['#556680', '#5C6F8A'], pants: ['#3A4558', '#44526A'],
+};
+for (const [k, [n, d]] of Object.entries(COLORS)) document.body.style.setProperty(`--${k}`, `color-mix(in oklab, ${d} var(--p), ${n})`);
+PEOPLE.forEach(([, n, d], i) => document.body.style.setProperty(`--who${i}`, `color-mix(in oklab, ${d} var(--p), ${n})`));
+
+// Where each person is: 'home', a zone's id, or a state.
+const state = { shape: 'square', px: 480, people: 5, zones: 7, tracker: 'proximity', swedish: false, reduce: false,
+  at: ['z2', 'home', 'z1', 'home', 'move', 'cheeky'] };
+
+const fill = c => `style="fill:var(--${c})"`;
+const stroke = (c, w) => `style="fill:none;stroke:var(--${c});stroke-width:${w}"`;
+const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const rad = a => a * Math.PI / 180;
+const polar = (cx, cy, r, a) => [cx + r * Math.sin(rad(a)), cy - r * Math.cos(rad(a))];
+// A circle as a path, so circles can be joined into one shape.
+const circ = (x, y, r) => `M${x - r},${y}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0`;
+// The same scatter on every draw.
+function seeded(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// Håg's cel shading: the shape in its color, a hard-edged highlight on the
+// upper left and a shadow on the lower right. `rot` turns the shape about
+// (ox, oy); the light stays on the upper left.
+let uid = 0;
+function cel(defs, d, [base, hi, lo], k = 1, rot = 0, ox = 0, oy = 0) {
+  const id = `c${uid++}`, t = rad(-rot);
+  const dx = -k * Math.cos(t) + k * Math.sin(t), dy = -k * Math.sin(t) - k * Math.cos(t);
+  defs.push(`<path id="${id}" d="${d}"/><clipPath id="${id}a"><use href="#${id}"/></clipPath>`
+    + `<clipPath id="${id}b"><use href="#${id}" transform="translate(${dx} ${dy})"/></clipPath>`);
+  const g = `<g clip-path="url(#${id}a)"><use href="#${id}" ${fill(lo)}/>`
+    + `<use href="#${id}" transform="translate(${dx} ${dy})" ${fill(hi)}/>`
+    + `<g clip-path="url(#${id}b)"><use href="#${id}" transform="translate(${-dx} ${-dy})" ${fill(base)}/></g></g>`;
+  return rot ? `<g transform="rotate(${rot} ${ox} ${oy})">${g}</g>` : g;
+}
+
+// A label's width in em, at the face's weight and letter spacing.
+const measure = document.createElement('canvas').getContext('2d');
+function textEm(text, weight = 600, spacing = .06) {
+  measure.font = `${weight} 100px 'Haag Open Sans', system-ui, sans-serif`;
+  return measure.measureText(text).width / 100 + spacing * text.length;
+}
+
+// Label sizes, in units (a hundredth of the shorter side): 2.7 on the face,
+// never under MIN_PX, and shrinking to fit no further than MIN_FIT of that.
+// LABEL_R: the names' radius, as a share of the dial's.
+// HOME_UP: Home's step up, as before the names were made one size.
+const LABEL = 2.7, MIN_PX = 10, MIN_FIT = .7, MOST = 12, LABEL_R = .92, HOME_UP = 1.22;
+function sizing() {
+  const floor = MIN_PX * 100 / state.px;
+  return { size: Math.max(LABEL, floor), least: Math.max(MIN_FIT * LABEL, floor) };
+}
+// How many sections fit: the longest state name must fit its section at the
+// least size. Never under Home, the states and one zone; never over MOST.
+function maxSections(shown, least, L) {
+  const longest = Math.max(...shown.map(k => textEm(FIXED[k][L]))), room = n => .9 * 2 * Math.PI * LABEL_R * 35 / n;
+  let n = MOST;
+  while (n > shown.length + 2 && longest * least > room(n)) n--;
+  return n;
+}
+
+// Zones sharing a name (ignoring case and spaces at either end), or an icon
+// from ICONS, share a section; one with a Proximity entry stays apart. A
+// section sits at its nearest zone's distance; a group sharing a name shows
+// it as that zone spells it.
+function zonePlaces(zs, L, here) {
+  const norm = z => z.name.trim().toLowerCase(), groups = new Map();
+  for (const z of zs) {
+    const twin = same => !z.prox && zs.some(o => o !== z && !o.prox && same(o));
+    const key = twin(o => norm(o) === norm(z)) ? `name:${norm(z)}`
+      : ICONS[z.icon] && twin(o => o.icon === z.icon) ? `icon:${z.icon}` : z.id;
+    groups.set(key, [...(groups.get(key) || []), z]);
+  }
+  return [...groups].map(([key, ms]) => {
+    const near = ms.reduce((a, b) => a.km <= b.km ? a : b);
+    return { key, members: ms.map(z => z.id), km: near.km, now: ms.some(z => here.has(z.id)),
+      seen: Math.min(...ms.map(z => z.seen ?? Infinity)),
+      name: key.startsWith('icon:') ? ICONS[near.icon][L] : near.name.trim() };
+  });
+}
+
+// The sections, clockwise from Home: the zones by distance, then the states
+// this household can show. Past the limit, the zones nobody has been in for
+// longest hide, the nearest first on a tie; one someone is in never hides.
+function places() {
+  const L = state.swedish ? 1 : 0;
+  const shown = STATES.filter(k => state.tracker !== 'none' || k === 'cheeky' || k === 'wander');
+  const max = maxSections(shown, sizing().least, L), room = max - 1 - shown.length;
+  const here = new Set(state.at.slice(0, state.people));
+  const Z = zonePlaces(ZONES.slice(0, state.zones), L, here)
+    .sort((a, b) => b.now - a.now || a.seen - b.seen || b.km - a.km);
+  const kept = Z.filter((z, i) => i < room || z.now), P = [{ key: 'home', name: FIXED.home[L] },
+    ...kept.sort((a, b) => a.km - b.km), ...shown.map(k => ({ key: k, name: FIXED[k][L] }))];
+  return Object.assign(P, { max, hidden: Z.filter(z => !kept.includes(z)).map(z => z.name) });
+}
+// A person's section. A zone that isn't on the face, or a state this
+// household can't show, counts as outside every zone.
+const where = i => { const P = places(), k = state.at[i]; return P.find(p => p.key === k || p.members?.includes(k)) || P.find(p => p.key === 'wander'); };
+
+// ---------- Shared parts ----------
+
+const split = ({ W, H }) => `<polygon points="0,0 ${W},0 0,${H}" ${fill('sky')}/><polygon points="${W},0 ${W},${H} 0,${H}" ${fill('home')}/>`;
+
+// Place names on arcs; on the lower half they run the other way, so they read
+// upright. All share one size: the largest at which every name fits its
+// section, down to `least`; a name still too long is cut short. With a
+// class, Home is bold and a step larger. Every name's capitals are centred
+// on the same circle.
+function labels(defs, { cx, cy, R }, P, { r: rL = .86 * R, size = 3.1, least = MIN_FIT * size, color = 'ink', cls = '' } = {}) {
+  const n = P.length, room = .9 * 2 * Math.PI * rL / n, spacing = cls ? .06 : .03;
+  const bold = p => cls && p.key === 'home', up = p => bold(p) ? HOME_UP : 1;
+  const em = (t, p) => textEm(t, bold(p) ? 700 : 600, spacing) * up(p);
+  const s0 = Math.max(least, Math.min(size, ...P.map(p => room / em(p.name, p))));
+  return P.map((p, i) => {
+    const big = bold(p), s = s0 * up(p);
+    let text = p.name;
+    if (em(text, p) * s0 > room) {
+      while (text.length > 1 && em(`${text}…`, p) * s0 > room) text = text.slice(0, -1).trimEnd();
+      text += '…';
+    }
+    const cap = s * .72, a = i * 360 / n, flip = a > 90 && a < 270, r = rL + (flip ? cap / 2 : -cap / 2), id = `l${uid++}`;
+    const [x0, y0] = polar(cx, cy, r, flip ? a + 60 : a - 60), [x1, y1] = polar(cx, cy, r, flip ? a - 60 : a + 60);
+    defs.push(`<path id="${id}" d="M${x0},${y0}A${r},${r} 0 0,${flip ? 0 : 1} ${x1},${y1}"/>`);
+    return `<text class="lab ${cls}${big ? ' home' : ''}" style="fill:var(--${color});font-size:${f2(s)}px"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(text)}</textPath></text>`;
+  }).join('');
+}
+
+const timeText = ({ cx, cy, R }, cls = '', color = 'ink') => `<text class="time ${cls}" x="${cx}" y="${cy + .47 * R}" text-anchor="middle" ${fill(color)}></text>`;
+
+// Each person's hand: its own length, longest first.
+const handLength = (i, R, top = .70, step = .075) => (top - i * step) * R;
+
+// A person's disc: their color, their monogram.
+const disc = i => { const m = monogram(PEOPLE[i][0]); return `<circle r="2.9" style="fill:var(--who${i})"/><text class="ini${m.length > 2 ? ' three' : ''}" text-anchor="middle" y="${m.length > 2 ? .68 : .86}" ${fill('face')}>${m}</text>`; };
+
+// Hands turn about the center; tips stay upright. With `shadow`, each hand
+// and tip also casts a hard shadow down and to the right; `color` paints every
+// hand alike (else each in its person's color).
+function hands(g, shaft, tip, { top, step, shadow, color } = {}) {
+  let sh = '', hs = '', sht = '', tips = '';
+  for (let i = 0; i < state.people; i++) {
+    const L = handLength(i, g.R, top, step), inner = shaft(L, i);
+    if (shadow) {
+      sh += `<g class="hand" data-i="${i}" data-off="${shadow}"><g transform="translate(${g.cx} ${g.cy})" style="fill:var(--cast);stroke:var(--cast)">${inner}</g></g>`;
+      sht += `<g class="tip" data-i="${i}" data-l="${L}" data-off="${shadow}">${tip(i, true)}</g>`;
+    }
+    const c = color || `who${i}`;
+    hs += `<g class="hand" data-i="${i}"><g transform="translate(${g.cx} ${g.cy})" style="fill:var(--${c});stroke:var(--${c})">${inner}</g></g>`;
+    tips += `<g class="tip" data-i="${i}" data-l="${L}">${tip(i)}</g>`;
+  }
+  // Every shadow falls on the dial, under all the hands, and lets the
+  // markings show through.
+  return [(shadow ? `<g opacity=".5">${sh + sht}</g>` : '') + hs, tips];
+}
+
+function svg(g, defs, body, label) {
+  return `<svg viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="${esc(label)}"><defs>${defs.join('')}</defs>${body}</svg>`;
+}
+
+// ---------- A · Mora clock ----------
+
+// Curves. Shapes run through few points, joined by smooth cubic curves
+// (Catmull-Rom, each tangent scaled to the segment's length, so points can be
+// far apart where a line runs straight and close where it curls), written to
+// two decimals.
+const f2 = v => Math.round(v * 100) / 100;
+const pt = ([x, y]) => `${f2(x)},${f2(y)}`;
+function crBody(pts, closed = false) {
+  const n = pts.length, at = i => pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
+  const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  let d = '';
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2), l = dist(p1, p2);
+    const k1 = l / (3 * (dist(p0, p1) + l) || 1), k2 = l / (3 * (l + dist(p2, p3)) || 1);
+    d += `C${pt([p1[0] + (p2[0] - p0[0]) * k1, p1[1] + (p2[1] - p0[1]) * k1])} ${pt([p2[0] - (p3[0] - p1[0]) * k2, p2[1] - (p3[1] - p1[1]) * k2])} ${pt(p2)}`;
+  }
+  return d;
+}
+const cr = (pts, closed = false) => `M${pt(pts[0])}${crBody(pts, closed)}${closed ? 'Z' : ''}`;
+// A circle drawn the other way round, to cut a hole in a shape.
+const circR = (x, y, r) => `M${x - r},${y}a${r},${r} 0 1,1 ${2 * r},0a${r},${r} 0 1,1 ${-2 * r},0`;
+// The length along a line of points to each of them.
+function lengths(pts) {
+  const len = [0];
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return len;
+}
+// Just enough of a line's points to follow it: one wherever it has turned by
+// `turn` radians, or run `step`, since the last.
+function sparse(pts, step = 3, turn = .45) {
+  const out = [pts[0]];
+  let run = 0, bend = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]];
+    run += Math.hypot(...u); bend += Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]));
+    if (run >= step || bend >= turn) { out.push(b); run = 0; bend = 0; }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+// A cubic Bézier as points, for laying things along it.
+const bez = (a, b, c, d, n = 28) => Array.from({ length: n + 1 }, (_, i) => {
+  const t = i / n, s = 1 - t;
+  return [0, 1].map(k => s * s * s * a[k] + 3 * s * s * t * b[k] + 3 * s * t * t * c[k] + t * t * t * d[k]);
+});
+// A curl: on from p along dir, turning to one side (+1 or -1) as it tightens.
+function curl(p, dir, r, turn, side, n = 24) {
+  let [x, y] = p, a = Math.atan2(dir[1], dir[0]);
+  const st = turn / n;
+  return Array.from({ length: n }, (_, i) => {
+    a += side * st; const rr = r * (1 - .65 * i / n);
+    x += rr * st * Math.cos(a); y += rr * st * Math.sin(a);
+    return [x, y];
+  });
+}
+// Points beside a path, swinging from side to side across it.
+function weave(pts, amp, waves) {
+  return pts.map((p, j) => {
+    const q = pts[Math.min(j + 1, pts.length - 1)], o = pts[Math.max(j - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1;
+    const off = amp * Math.sin(waves * Math.PI * j / (pts.length - 1));
+    return [p[0] - dy / l * off, p[1] + dx / l * off];
+  });
+}
+// A brush stroke along points: its width w(t) from start (0) to end (1), or
+// tapering from w0 to w1. Only points a..b are drawn, so a piece can be laid
+// over another stem where the two weave.
+function brush(pts, w0, w1 = w0, a = 0, b = pts.length - 1) {
+  const n = pts.length - 1, W = typeof w0 === 'function' ? w0 : t => w0 + (w1 - w0) * t, len = lengths(pts), L = [], Rt = [];
+  for (let i = a; i <= b; i++) {
+    const p = pts[i], q = pts[Math.min(i + 1, n)], o = pts[Math.max(i - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1, w = W(len[i] / len[n]) / 2;
+    L.push([p[0] - dy / l * w, p[1] + dx / l * w]); Rt.push([p[0] + dy / l * w, p[1] - dx / l * w]);
+  }
+  Rt.reverse();
+  return `M${pt(L[0])}${crBody(L)}L${pt(Rt[0])}${crBody(Rt)}Z`;
+}
+// Thin at both ends, full in the middle, as a liner brush lays a highlight.
+const swell = w => t => w * Math.sin(Math.PI * (.1 + .8 * t));
+
+// Light falls from the upper left: how squarely a direction faces it (-1 to 1),
+// and the tone that gives, of [base, highlight, shadow].
+const facing = ([dx, dy]) => -(dx + dy) / (Math.SQRT2 * (Math.hypot(dx, dy) || 1));
+const toneOf = (v, [base, hi, lo], t = .4) => v > t ? hi : v < -t ? lo : base;
+// A frame at p turned to angle phi: at(f, s) is f along it and s across.
+const frame = (p, phi) => { const c = Math.cos(phi), s = Math.sin(phi); return (f, q) => [p[0] + f * c - q * s, p[1] + f * s + q * c]; };
+const LEAF = ['leaf', 'leafHi', 'leafLo'], BLUE = ['bluef', 'bluefHi', 'bluefLo'], ROSE = ['rose', 'roseHi', 'roseLo'];
+const HOOD = ['hood', 'hoodHi', 'hoodLo'], BRASS = ['brass', 'brassHi', 'brassLo'];
+
+// Shadows. While SIL is a list, painted shapes add their outlines to it, so
+// a raised piece can cast one shadow on the wood below. An outline given as
+// "#id" reuses that path rather than repeating it.
+let SIL = null;
+const sil = d => { if (SIL) SIL.push(d); return d; };
+const castShadow = (ds, off) => `<g transform="translate(${off} ${off})" style="opacity:var(--dropA);fill:var(--drop)">${ds.map(d => d[0] === '#' ? `<use href="${d}"/>` : `<path d="${d}"/>`).join('')}</g>`;
+// The sliver of a circle left when the same circle moves d down and to the
+// right: where a rim's shadow falls inside it.
+function crescent(cx, cy, r, d) {
+  const mx = cx + d / 2, my = cy + d / 2, h = Math.sqrt(r * r - d * d / 2) / Math.SQRT2;
+  const a = [mx + h, my - h], b = [mx - h, my + h];
+  return `M${pt(a)}A${r},${r} 0 1,0 ${pt(b)}A${r},${r} 0 0,1 ${pt(a)}Z`;
+}
+
+// ---------- The painted flowers ----------
+
+// A leaf from p toward angle phi, l long and about 1.4w wide, its midrib bowed
+// by c (a fraction of w). Painted in two halves, the one turned from the light
+// darker, with a fine light stroke along the lit edge.
+function leaf(p, phi, l, w, c = 0, [base, hi, lo] = LEAF) {
+  const at = frame(p, phi), j = (f, s) => pt(at(f * l, s * w));
+  const half = s => `M${j(0, 0)}C${j(.3, s + c)} ${j(.75, .9 * s + c)} ${j(1, .6 * c)}Q${j(.5, 1.3 * c)} ${j(0, 0)}Z`;
+  const s = facing([-Math.sin(phi), Math.cos(phi)]) > 0 ? 1 : -1;
+  sil(`M${j(0, 0)}C${j(.3, 1 + c)} ${j(.75, .9 + c)} ${j(1, .6 * c)}C${j(.75, -.9 + c)} ${j(.3, -1 + c)} ${j(0, 0)}Z`);
+  const edge = [[.14, .36], [.36, .55], [.6, .52], [.82, .3]].map(([f, q]) => at(f * l, (s * q + c * (1 - .4 * f)) * w));
+  return `<path d="${half(s)}" ${fill(base)}/><path d="${half(-s)}" ${fill(lo)}/><path d="${brush(edge, swell(Math.min(.24, .2 * w)))}" ${fill(hi)}/>`;
+}
+// A teardrop from its point at p toward angle phi, round at its far end: a
+// petal, or a dab of paint.
+function dab(p, phi, l, w) {
+  const at = frame(p, phi), j = (f, s) => pt(at(f * l, s * w));
+  return `M${j(0, 0)}C${j(.35, 1)} ${j(1, 1.25)} ${j(1, 0)}C${j(1, -1.25)} ${j(.35, -1)} ${j(0, 0)}Z`;
+}
+// A small blue flower, s a petal's length: five petals, lighter toward the light.
+function bloom(x, y, s, rot = 18) {
+  const by = { bluef: '', bluefHi: '', bluefLo: '' };
+  for (let j = 0; j < 5; j++) {
+    const a = rad(rot + j * 72), d = [Math.cos(a), Math.sin(a)];
+    by[toneOf(facing(d), BLUE)] += dab([x + .15 * s * d[0], y + .15 * s * d[1]], a, s, .48 * s);
+  }
+  sil(circ(f2(x), f2(y), f2(1.05 * s)));
+  return Object.entries(by).map(([c, d]) => d && `<path d="${d}" ${fill(c)}/>`).join('')
+    + `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(.3 * s)}" ${fill('ochre')}/><circle cx="${f2(x - .09 * s)}" cy="${f2(y - .09 * s)}" r="${f2(.11 * s)}" ${fill('liner')}/>`;
+}
+// A painted rose of radius r: seven petals round its back, lighter toward the
+// light and laid over toward it; a dark cup with a curled bud; a light bowl
+// petal in front; fine light strokes.
+function paintedRose(x, y, r) {
+  sil(circ(f2(x), f2(y), f2(.98 * r)));
+  const petals = Array.from({ length: 7 }, (_, j) => j * 360 / 7 + 8).map(a => [a, facing([Math.sin(rad(a)), -Math.cos(rad(a))])]).sort((p, q) => p[1] - q[1]);
+  let b = '';
+  for (const [a, v] of petals) { const [px, py] = polar(x, y, .5 * r, a); b += `<circle cx="${f2(px)}" cy="${f2(py)}" r="${f2(.48 * r)}" ${fill(toneOf(v, ROSE, .5))}/>`; }
+  b += `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(.6 * r)}" ${fill('rose')}/>`
+    + `<ellipse cx="${f2(x)}" cy="${f2(y - .16 * r)}" rx="${f2(.43 * r)}" ry="${f2(.3 * r)}" ${fill('roseCup')}/>`;
+  // The bud: a curl turning in, inside the cup.
+  const bud = Array.from({ length: 9 }, (_, j) => { const [px, py] = polar(0, 0, (.27 - .025 * j) * r, 215 + 45 * j); return [x + px, y - .16 * r + .7 * py]; });
+  b += `<path d="${brush(bud, t => r * (.13 - .08 * t))}" ${fill('rose')}/>`;
+  // The bowl: a crescent across the front, from below the middle on either side.
+  const l0 = polar(x, y, .62 * r, -100), l1 = polar(x, y, .62 * r, 100), ri = 1.72 * r, ca = [x, y + .22 * r - ri];
+  b += `<path d="M${pt(l0)}A${f2(.62 * r)},${f2(.62 * r)} 0 0,0 ${pt(l1)}A${f2(ri)},${f2(ri)} 0 0,1 ${pt(l0)}Z" ${fill('roseHi')}/>`;
+  const onBowl = [-17, -11, -5, 1].map(t => [ca[0] + (ri + .08 * r) * Math.sin(rad(t)), ca[1] + (ri + .08 * r) * Math.cos(rad(t))]);
+  const onBack = [-72, -58, -44, -30].map(a => polar(x, y, .8 * r, a));
+  return b + `<path d="${brush(onBowl, swell(.08 * r))}${brush(onBack, swell(.09 * r))}" ${fill('liner')}/>`;
+}
+// A tulip from p (its stem end) toward angle phi, z its size: a cup of three
+// petals, the inner one darker with a red streak, the two in front pointed and
+// lighter toward the light; a green cup at the base.
+function tulip(p, phi, z) {
+  const at = frame(p, phi), j = (f, s) => pt(at(f * z, s * z));
+  let b = `<path d="${sil(`M${j(.5, 0)}C${j(.8, 1.3)} ${j(3.7, 1.2)} ${j(3.7, 0)}C${j(3.7, -1.2)} ${j(.8, -1.3)} ${j(.5, 0)}Z`)}" ${fill('tulipLo')}/>`
+    + `<path d="${brush([at(1.9 * z, 0), at(2.7 * z, .05 * z), at(3.4 * z, 0)], swell(.34 * z))}" ${fill('rose')}/>`;
+  for (const s of [-1, 1]) {
+    const d = sil(`M${j(.2, 0)}C${j(.7, 1.4 * s)} ${j(2.2, 1.7 * s)} ${j(3.4, 1.3 * s)}C${j(2.6, 1 * s)} ${j(1.7, .6 * s)} ${j(1.1, 0)}Z`);
+    b += `<path d="${d}" ${fill(facing([-Math.sin(phi) * s, Math.cos(phi) * s]) > .3 ? 'tulipHi' : 'tulip')}/>`;
+  }
+  return b + `<path d="M${j(.9, -.9)}Q${j(-.5, 0)} ${j(.9, .9)}Q${j(.4, 0)} ${j(.9, -.9)}Z" ${fill('leafLo')}/>`;
+}
+
+// Folk flower painting in a corner of the case, filling the triangle between
+// the dial and the screen's edges: two fine stems cross in the corner and run
+// out along its edges, a tendril weaving over and under each; a rose where
+// they cross, tulips and small blue flowers. (x0, y0) is the corner, (sx, sy)
+// point into the screen, S is its size. A leg stops short where `clear` says
+// it would come too close to the crown or the hood. Painted in low relief:
+// the whole casts a slight shadow on the case.
+function spandrel(x0, y0, sx, sy, S, clear) {
+  const base = ([u, v]) => [x0 + sx * (2.5 + u * S), y0 + sy * (2.5 + v * S)], k = S / 30;
+  const legs = [([u, v]) => base([v, u]), base];
+  // Whether a frame is mirrored on the screen, and an angle in it on the screen.
+  const hand = m => { const [a, b, c] = [m([0, 0]), m([1, 0]), m([0, 1])]; return Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); };
+  const toScreen = (m, p, a) => { const [x, y] = m(p), [x1, y1] = m([p[0] + Math.cos(a), p[1] + Math.sin(a)]); return Math.atan2(y1 - y, x1 - x); };
+  const ang = (pts, i) => Math.atan2(pts[i + 1][1] - pts[i - 1][1], pts[i + 1][0] - pts[i - 1][0]);
+  const lf = (m, p, a, l, w, c) => leaf(m(p), toScreen(m, p, a), l * S, w * S, c / w * hand(m));
+  // A stem, its path kept once and reused for its shadow.
+  const stem = d => { const id = `s${uid++}`; sil(`#${id}`); return `<g ${fill('leaf')}><path id="${id}" d="${d}"/></g>`; };
+  const turn = ([x, y]) => 18 + (x * 7 + y * 13) % 72;   // each blue flower turned its own way
+  SIL = [];
+  let under = '', leaves = '', stems = '', top = '', flowers = '';
+  // Behind the rose, leaves fan out from edge to edge, toward the dial.
+  const C = [.38, .38];
+  for (const [da, l] of [[-.95, .26], [-.35, .3], [.35, .3], [.95, .26]]) leaves += lf(base, C, Math.PI / 4 + da, l, .062, da > 0 ? -.012 : .012);
+  const P0 = [.1, .36], P1 = [.14, .16];
+  for (const m of legs) {
+    // How far along its edge this leg can reach and stay clear.
+    const ok = r => { for (let u = .3; u <= r; u += .03) if (!clear(m([u, .05])) || !clear(m([.95 * u, .33]))) return false; return true; };
+    let r = .98;
+    while (r > .5 && !ok(r)) r -= .03;
+    // The leg: from a curl in the corner, across the diagonal, out along the edge to a curl.
+    const P2 = [Math.min(.4, .45 * r), .06], P3 = [.98 * r, .07];
+    const tail = curl(P0, [P0[0] - P1[0], P0[1] - P1[1]], .06, 1.7 * Math.PI, 1).reverse(), mid = bez(P0, P1, P2, P3, 40);
+    const main = [...tail, ...mid, ...curl(P3, [P3[0] - P2[0], P3[1] - P2[1]], .04, 1.6 * Math.PI, 1)];
+    const fine = bez(P0, P1, P2, P3, 60), tw = weave(fine.slice(20, 59), .045, 2.6);
+    const tend = [...tw, ...curl(tw[38], [tw[38][0] - tw[37][0], tw[38][1] - tw[37][1]], .025, 1.5 * Math.PI, -1, 16)];
+    // On the screen, through just enough points. The tendril swaps from over
+    // the stem to under it where it crosses, a third of the way along.
+    const ms = sparse(main.map(m)), tm = tend.map(m), ta = sparse(tm.slice(0, 23)), ts = [...ta, ...sparse(tm.slice(22)).slice(1)], cut = ta.length - 1;
+    under += stem(brush(ts, .01 * S, .005 * S, cut, ts.length - 1));
+    for (const [i, l, w] of [[24, .2, .055], [44, .17, .05], [57, .11, .034]]) leaves += lf(m, fine[i], ang(fine, i) + .75, l, w, .012);
+    // A tulip on a short stem, leaning toward the dial.
+    const tb = fine[40], th = [tb[0] + .05, tb[1] + .14];
+    leaves += stem(brush(sparse(bez(tb, [tb[0] + .01, tb[1] + .06], [th[0] - .02, th[1] - .05], th, 10).map(m)), .011 * S, .007 * S));
+    // Blue flowers: one tucked behind the rose, one past the tulip where it's clear.
+    const b1 = m([tw[7][0], tw[7][1] + .05]), b2 = m([.7, .33]);
+    flowers += tulip(m(th), toScreen(m, th, 1.15), .038 * S) + bloom(...b1, 1.35 * k, turn(b1)) + (r > .8 && clear(b2) ? bloom(...b2, 1.35 * k, turn(b2)) : '');
+    // Near the end, a small rose where the leg is long enough for one, else a blue flower.
+    const fe = fine[52], fr = m([fe[0], fe[1] + (r > .8 ? .13 : .1)]);
+    flowers += r > .8 ? paintedRose(...fr, 2.25 * k) : bloom(...fr, 1.35 * k, turn(fr));
+    // The stem swells where it crosses the corner and thins toward its curl;
+    // a round eye ends the curl in the corner.
+    stems += stem(brush(ms, t => S * (.024 - .015 * t))) + `<path d="${sil(circ(f2(ms[0][0]), f2(ms[0][1]), f2(.013 * S)))}" ${fill('leaf')}/>`;
+    // A light stroke along the stem's lit side, where it runs straight.
+    const ml = lengths(main.map(m)), sl = lengths(ms), t0 = ml[tail.length] / ml[ml.length - 1], t1 = ml[tail.length + mid.length - 1] / ml[ml.length - 1];
+    const seg = ms.filter((_, i) => { const t = sl[i] / sl[sl.length - 1]; return t > t0 + .15 * (t1 - t0) && t < t1 - .2 * (t1 - t0); });
+    if (seg.length > 2) {
+      const nrm = seg.map((p, i) => { const q = seg[Math.min(i + 1, seg.length - 1)], o = seg[Math.max(i - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });
+      const side = Math.sign(nrm.reduce((s, q) => s + facing(q), 0)) || 1;
+      stems += `<path d="${brush(seg.map((p, i) => [p[0] + side * nrm[i][0] * .004 * S, p[1] + side * nrm[i][1] * .004 * S]), swell(.006 * S))}" ${fill('leafHi')}/>`;
+    }
+    // The tendril's piece over the stem, with its own slight shadow on it.
+    top += `<path d="${brush(ts, .01 * S, .005 * S, 1, cut - 1)}" transform="translate(.3 .3)" style="fill:var(--drop);opacity:var(--dropA)"/>`
+      + `<path d="${brush(ts, .01 * S, .005 * S, 0, cut)}" ${fill('leaf')}/>`;
+  }
+  // In the corner, a small blue flower; at the crossing, the rose, a tulip beyond it.
+  const b0 = base([.08, .08]);
+  flowers += bloom(...b0, 1.35 * k, turn(b0)) + tulip(base([.5, .5]), toScreen(base, [.5, .5], Math.PI / 4), .038 * S);
+  const rose = paintedRose(...base(C), 3.9 * k), shadow = castShadow(SIL, .35);
+  SIL = null;
+  return shadow + under + leaves + stems + top + flowers + rose;
+}
+
+// ---------- The crown ----------
+
+// The crest's shape, for the crown and for keeping the corner flowers clear of
+// it. It rises from the hood at 10 and 2 o'clock to a peak, and is only as tall
+// as the screen allows above the dial. Where there's room (portrait), a brass
+// finial stands on the peak; where there's little, the crest is fuller toward
+// its ends instead. Points are (across, up): across 1 is 2 o'clock, up 1 the peak.
+const CREST = [[0, 1], [.06, .9], [.1, .7], [.16, .66], [.24, .76], [.31, .7], [.36, .54], [.46, .48], [.56, .5], [.64, .42], [.76, .3], [.86, .26], [.93, .16], [1, 0]];
+function crestShape({ cy, R }) {
+  const r0 = 1.17 * R, room = cy - r0 - 1.2, tall = room > 14, rf = 1.9;
+  const H = Math.min(.5 * R, room - (tall ? 2 * rf + .6 : 0)), g = tall ? 1 : .7;
+  // The points mirrored, and a smooth line through them (Catmull-Rom), finely
+  // sampled for measuring.
+  const K = [...CREST.slice(1).reverse().map(([u, v]) => [-u, v]), ...CREST], pts = [];
+  for (let i = 0; i < K.length - 1; i++) {
+    const p0 = K[Math.max(i - 1, 0)], p1 = K[i], p2 = K[i + 1], p3 = K[Math.min(i + 2, K.length - 1)];
+    for (let j = 0; j < 8; j++) {
+      const t = j / 8;
+      pts.push([0, 1].map(k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t ** 3)));
+    }
+  }
+  pts.push(K[K.length - 1]);
+  const up = v => H * Math.max(0, v) ** g, hp = pts.map(([u, v]) => [u, up(v)]);
+  // Its height above the hood at a point across it; none beyond its ends.
+  const height = u => {
+    const i = hp.findIndex(p => p[0] >= u);
+    if (i <= 0) return 0;
+    const [u0, h0] = hp[i - 1], [u1, h1] = hp[i];
+    return h0 + (h1 - h0) * (u - u0) / ((u1 - u0) || 1);
+  };
+  return { r0, tall, rf, pts: hp, knots: K.map(([u, v]) => [u, up(v)]), height };
+}
+
+// Places along the crown's band, from `rin` to `rout(a)`, out to ±span degrees
+// from the top, leaving the top for the rose: P(a, f) is at angle a, f of the
+// way across.
+function band({ cx, cy, rin, rout, span }, step, gap) {
+  const P = (a, f) => polar(cx, cy, rin + f * (rout(a) - rin), a), hl = a => rout(a) - rin;
+  const marks = [];
+  for (let a = gap + step / 2; a <= span + .01; a += step) for (const s of span >= 180 && a > 179 ? [1] : [-1, 1]) if (hl(s * a) >= 2.2) marks.push([s * a, Math.round((a - gap - step / 2) / step)]);
+  return { P, hl, marks };
+}
+// Flowers painted along the crown: a vine either side of a rose at the top,
+// thinning as it goes, small blue flowers on its outer swings and pairs of
+// leaves on its inner ones.
+function crownPainting(B, rx, ry, rr) {
+  const step = B.span >= 180 ? 15 : 10, gap = 9, { P, hl, marks } = band(B, step, gap);
+  const wave = a => .5 + .18 * Math.sin(Math.PI * (a - gap) / step);
+  let b = '';
+  for (const s of [-1, 1]) {
+    const pts = [];
+    for (let a = gap * .5; a <= B.span; a += 1) if (hl(s * a) >= 2.2) pts.push(P(s * a, wave(a)));
+    if (pts.length > 2) b += `<path d="${brush(sparse(pts), t => .44 - .28 * t)}" ${fill('leaf')}/>`;
+  }
+  for (const [a, k] of marks) {
+    const s = Math.max(3.2, Math.min(hl(a), 7));
+    if (k % 2 === 0) { const [x, y] = P(a, .68); b += bloom(x, y, .23 * s, a); continue; }
+    // Along the band either way, tilted outward.
+    const [x, y] = P(a, .32), ox = Math.sin(rad(a)), oy = -Math.cos(rad(a));
+    for (const t of [-1, 1]) b += leaf([x, y], Math.atan2(.8 * t * Math.sin(rad(a)) + .6 * oy, .8 * t * Math.cos(rad(a)) + .6 * ox), .62 * s, .19 * s, .2 * t);
+  }
+  // The rose at the top, set on two leaves; on the bezel, a smaller one at
+  // the bottom where the vines meet.
+  const set = (x, y, r, down) => leaf([x, y], Math.PI + down * .3, 1.9 * r, .5 * r, -.2 * down) + leaf([x, y], -down * .3, 1.9 * r, .5 * r, .2 * down) + paintedRose(x, y, r);
+  return b + set(rx, ry, rr, 1) + (B.span >= 180 ? set(...P(180, .5), .85 * rr, -1) : '');
+}
+
+// The crown: on a round screen a bezel all the way round; elsewhere the crest.
+// Either is carved, with flowers painted along it. The crest adds its outline
+// to `out`, for its shadow.
+function crown(defs, g, out) {
+  if (state.shape === 'round') return bezel(defs, g);
+  const { cx, cy, R } = g, c = crestShape(g), { r0, tall, rf } = c, h0 = c.height(0), rb = 1.1 * R;
+  const at = (u, h) => polar(cx, cy, r0 + h, u * 60);
+  const outline = `${cr(c.knots.map(([u, h]) => at(u, h)))}L${pt(polar(cx, cy, rb, 60))}A${f2(rb)},${f2(rb)} 0 0,0 ${pt(polar(cx, cy, rb, -60))}Z`;
+  out.push(outline);
+  let b = cel(defs, outline, HOOD, .7);
+  // A V-cut groove just inside the edge: dark on its upper side, catching the light below.
+  const gv = cr(sparse(c.pts.filter(([u]) => Math.abs(u) < .9).map(([u, h]) => at(u, Math.max(.35, h - .9)))));
+  b += `<path d="${gv}" transform="translate(.2 .2)" ${stroke('hoodHi', .24)}/><path d="${gv}" ${stroke('hoodLo', .3)}/>`;
+  const rin = r0 + .3, rout = a => r0 + c.height(a / 60) - 1.1, bh = rout(0) - rin;
+  const rr = Math.min(.36 * bh, 3.4), [rx, ry] = polar(cx, cy, rin + (tall ? .42 : .5) * bh, 0);
+  b += crownPainting({ cx, cy, rin, rout, span: 57 }, rx, ry, rr);
+  if (!tall) return b;
+  // A turned brass finial on the peak: a neck, a collar, a ball.
+  const py = cy - r0 - h0;
+  return b + `<path d="M${f2(cx - .55)},${f2(py + .3)}L${f2(cx - .3)},${f2(py - .7)}L${f2(cx + .3)},${f2(py - .7)}L${f2(cx + .55)},${f2(py + .3)}Z" ${fill('brassLo')}/>`
+    + cel(defs, `M${f2(cx - .95)},${f2(py - .7)}a.95,.38 0 1,0 1.9,0a.95,.38 0 1,0 -1.9,0`, BRASS, .2)
+    + cel(defs, circ(cx, f2(py - .9 - rf), rf), BRASS, .35);
+}
+
+// On a round screen: the crown as a carved bezel all the way round, inside
+// the screen's edge, scalloped there: an arc for each scallop.
+function bezel(defs, { cx, cy, R }) {
+  const r0 = 1.17 * R, n = 40, rv = 47.9, ro = 49.4, ch = 2 * rv * Math.sin(Math.PI / n), h = ro - rv * Math.cos(Math.PI / n), rho = f2((ch * ch / 4 + h * h) / (2 * h));
+  let d = `M${pt(polar(cx, cy, rv, 0))}`;
+  for (let i = 1; i <= n; i++) d += `A${rho},${rho} 0 0,1 ${pt(polar(cx, cy, rv, i * 360 / n))}`;
+  const b = cel(defs, d + 'Z', HOOD, .7)
+    + `<circle cx="${cx + .2}" cy="${cy + .2}" r="47.2" ${stroke('hoodHi', .24)}/><circle cx="${cx}" cy="${cy}" r="47.2" ${stroke('hoodLo', .3)}/>`;
+  const rin = r0 + .3, bh = 46.6 - rin, rr = Math.min(.48 * bh, 3), [rx, ry] = polar(cx, cy, rin + .5 * bh, 0);
+  return b + crownPainting({ cx, cy, rin, rout: () => 46.6, span: 180 }, rx, ry, rr);
+}
+
+// The hood round the dial, turned wood: a rounded rim, a cove inside it (lit
+// on its far side, as a hollow is), and carved beads at its inner edge.
+function hood(defs, { cx, cy, R }) {
+  let beads = '';
+  for (let i = 0; i < 44; i++) { const [x, y] = polar(cx, cy, 1.04 * R, i * 360 / 44); beads += circ(f2(x), f2(y), f2(.034 * R)); }
+  return cel(defs, circ(cx, cy, 1.17 * R), HOOD, .9)
+    + cel(defs, circ(cx, cy, 1.125 * R) + circR(cx, cy, 1.08 * R), HOOD, -.5)
+    + cel(defs, beads, ['bead', 'beadHi', 'beadLo'], .3);
+}
+
+// ---------- The case ----------
+
+// A tomte riding the pendulum's bob; (x, y) is the top of the bob.
+function rider(defs, x, y) {
+  const p = (u, v) => `${x + u},${y + v}`;
+  return `<path d="M${p(-2.3, -1)}h1.5v4.1h-1.5ZM${p(.8, -1)}h1.5v4.1h-1.5Z" ${fill('pants')}/>`
+    + `<ellipse cx="${x - 1.6}" cy="${y + 3.3}" rx="1.2" ry=".75" ${fill('mInk')}/><ellipse cx="${x + 1.6}" cy="${y + 3.3}" rx="1.2" ry=".75" ${fill('mInk')}/>`
+    + cel(defs, `M${p(-3, .3)}L${p(-2.3, -5)}L${p(2.3, -5)}L${p(3, .3)}Q${p(0, 1.1)} ${p(-3, .3)}Z`, ['coat', 'coat', 'pants'], .4)
+    + `<circle cx="${x - 3.1}" cy="${y - .5}" r=".95" ${fill('hat')}/><circle cx="${x + 3.1}" cy="${y - .5}" r=".95" ${fill('hat')}/>`
+    + `<path d="M${p(-2.8, -6.6)}Q${p(-3.3, -2)} ${p(0, -.5)}Q${p(3.3, -2)} ${p(2.8, -6.6)}Z" ${fill('beard')}/>`
+    + `<path d="M${p(-1, -4.2)}Q${p(0, -2.2)} ${p(1, -4.2)}" ${stroke('tulipLo', .25)}/>`
+    + cel(defs, `M${p(-3.2, -6.1)}Q${p(-2.6, -11)} ${p(1.9, -14.4)}Q${p(1.1, -10.4)} ${p(3.2, -6.1)}Q${p(0, -5.4)} ${p(-3.2, -6.1)}Z`, ['hat', 'hatHi', 'hatLo'], .5)
+    + `<circle cx="${x}" cy="${y - 6}" r="1.1" ${fill('nose')}/>`;
+}
+
+// In portrait: a window in the case below the dial, framed like the hood, the
+// pendulum swinging behind its glass with a tomte riding the bob. The frame
+// casts a shadow into the window; light catches the glass in two faint streaks.
+function pendulum(defs, { cx, cy, R, H }) {
+  const w = .78 * R, x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy + 1.17 * R + 5, y1 = H - 9, rb = .17 * R, by = y1 - rb - 4;
+  const arch = (e = 0, o = 0) => `M${f2(x0 - e + o)},${f2(y1 + e + o)}L${f2(x0 - e + o)},${f2(y0 + w / 2 + o)}A${f2(w / 2 + e)},${f2(w / 2 + e)} 0 0,1 ${f2(x1 + e + o)},${f2(y0 + w / 2 + o)}L${f2(x1 + e + o)},${f2(y1 + e + o)}Z`;
+  const streak = (a, t) => {
+    const ya = y0 + a * w;
+    return `<path d="M${f2(x0 - 2)},${f2(ya + 2.4)}L${f2(x0 - 2 + t * w)},${f2(ya + 2.4)}L${f2(x0 + (1 + t) * w)},${f2(ya - 1.2 * w)}L${f2(x0 + w)},${f2(ya - 1.2 * w)}Z" style="fill:#fff;fill-opacity:calc(.06 + .16 * var(--daylight))"/>`;
+  };
+  // The bob's engraving: V-cut rings, dark with a light edge below.
+  const ring = r => `<circle cx="${cx + .15}" cy="${f2(by + .15)}" r="${f2(r)}" ${stroke('brassHi', .2)}/><circle cx="${cx}" cy="${f2(by)}" r="${f2(r)}" ${stroke('brassLo', .25)}/>`;
+  const id = `w${uid++}`;
+  defs.push(`<clipPath id="${id}"><path d="${arch()}"/></clipPath>`);
+  return castShadow([arch(2.4)], .9)
+    + cel(defs, arch(2.4), HOOD, .6) + cel(defs, arch(1.2), HOOD, -.4)
+    + `<path d="${arch()}" ${fill('glass')}/>`
+    + `<g clip-path="url(#${id})">`
+    + `<path fill-rule="evenodd" d="M${f2(x0 - 3)},${f2(y0 - 3)}H${f2(x1 + 3)}V${f2(y1 + 3)}H${f2(x0 - 3)}Z${arch(0, .9)}" ${fill('glassLo')}/>`
+    + `<g class="pend" data-cx="${cx}" data-cy="${cy}">`
+    + `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${f2(by)}" ${stroke('brassLo', .7)}/><line x1="${cx - .15}" y1="${cy}" x2="${cx - .15}" y2="${f2(by - rb)}" ${stroke('brassHi', .18)}/>`
+    + cel(defs, circ(cx, f2(by), f2(rb)), BRASS, .6) + ring(.13 * R) + ring(.075 * R)
+    + cel(defs, circ(cx, f2(by), f2(.03 * R)), BRASS, .2)
+    + rider(defs, cx, by - rb + .6) + `</g>`
+    + streak(.95, .2) + streak(1.32, .06) + `</g>`;
+}
+
+// ---------- The hands ----------
+
+// Heavy pierced hands, black: a tapering shaft, an openwork spade, a
+// counterweight with a hole.
+function moraShaft(R) {
+  return L => {
+    // pl, pb: the pointer's length past the ring, and its half-width.
+    const s = .085 * R, y = -.6 * L, w0 = .028 * R, w1 = .011 * R, tr = .085 * R, pl = .045 * R, pb = .022 * R;
+    const spade = k => `M0,${y - s * k}C${.45 * s * k},${y - .55 * s * k} ${.75 * s * k},${y - .15 * s * k} ${.5 * s * k},${y + .2 * s * k}`
+      + `C${.3 * s * k},${y + .45 * s * k} ${.08 * s * k},${y + .35 * s * k} 0,${y + .15 * s * k}`
+      + `C${-.08 * s * k},${y + .35 * s * k} ${-.3 * s * k},${y + .45 * s * k} ${-.5 * s * k},${y + .2 * s * k}`
+      + `C${-.75 * s * k},${y - .15 * s * k} ${-.45 * s * k},${y - .55 * s * k} 0,${y - s * k}Z`;
+    return `<path style="stroke:none" d="M${-w0},0L${-.6 * w1},${y + .15 * s}L${.6 * w1},${y + .15 * s}L${w0},0Z`
+      + `M${-.8 * w1},${y - .9 * s}L${-.5 * w1},${-L + tr * .9}L${.5 * w1},${-L + tr * .9}L${.8 * w1},${y - .9 * s}Z`
+      + `M${-.7 * w1},0L${-.7 * w1},${.13 * R}L${.7 * w1},${.13 * R}L${.7 * w1},0Z`
+      + `M${-pb},${-L - .75 * tr}L${-.85 * pb},${-L - tr}Q${-.2 * pb},${-L - tr - .45 * pl} 0,${-L - tr - pl}`
+      + `Q${.2 * pb},${-L - tr - .45 * pl} ${.85 * pb},${-L - tr}L${pb},${-L - .75 * tr}Z"/>`
+      + `<path style="stroke:none" fill-rule="evenodd" d="${spade(1)}${spade(.48)}${circ(0, .17 * R, .045 * R)}${circ(0, .17 * R, .02 * R)}"/>`;
+  };
+}
+
+// The ring at a hand's tip: the person's color, ringed in black, their monogram.
+function moraTip(R) {
+  const tr = .085 * R;
+  return (i, shadow) => {
+    if (shadow) return `<circle r="${tr + .3}" ${fill('cast')}/>`;
+    const m = monogram(PEOPLE[i][0]);
+    return `<circle r="${tr}" style="fill:var(--who${i});stroke:var(--mInk);stroke-width:.55"/>`
+      + `<text class="ini${m.length > 2 ? ' three' : ''}" text-anchor="middle" y="${m.length > 2 ? .68 : .86}" ${fill('mono')}>${m}</text>`;
+  };
+}
+
+// ---------- The whole clock ----------
+
+function geoMora(shape) {
+  const [W, H] = SHAPES[shape];
+  return { W, H, R: 35, cx: W / 2, cy: shape === 'portrait' ? 62 : H / 2 };
+}
+
+function mora2(g) {
+  const { W, H, cx, cy, R } = g, defs = [], P = places(), n = P.length;
+  const portrait = state.shape === 'portrait', round = state.shape === 'round';
+  // The case's paint, with Håg's split as a slight change in it.
+  let b = `<rect width="${W}" height="${H}" ${fill('caseB')}/><polygon points="0,0 ${W},0 0,${H}" ${fill('caseA')}/>`;
+  if (portrait) b += pendulum(defs, g);
+  // Flowers in the corners, as far as each corner allows; none on a round
+  // screen, which cuts the corners off.
+  if (!round) {
+    // Clear of the crest and the hood: their edge at angle a, and a test for a point.
+    const c = crestShape(g), edge = a => Math.abs(a) < 60 ? c.r0 + c.height(a / 60) : c.r0;
+    const toward = (x, y) => Math.atan2(x - cx, cy - y) * 180 / Math.PI;
+    const clear = ([x, y]) => Math.hypot(x - cx, y - cy) > edge(toward(x, y)) + 2;
+    for (const [x, y, sx, sy] of [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]]) {
+      let S = Math.min((Math.hypot(cx - x, cy - y) - edge(toward(x, y)) - 5.5) / .82, 36);
+      if (portrait && y === H) S = Math.min(S, (W - .78 * R) / 2 - 8);   // clear of the pendulum's window
+      b += spandrel(x, y, sx, sy, S, clear);
+    }
+  }
+  // The crown and the hood stand out from the case, casting a shadow on it
+  // (and, on a round screen, the hood on the bezel).
+  const out = [], top = crown(defs, g, out), rim = circ(cx, cy, 1.17 * R);
+  b += round ? top + castShadow([rim], .9) : castShadow([...out, rim], 1) + top;
+  b += hood(defs, g);
+  // The dial: white enamel, domed a little.
+  b += cel(defs, circ(cx, cy, R), ['enamel', 'enamelHi', 'enamelLo'], 1.1);
+  // The hood's rim casts a thin shadow on the enamel's upper left.
+  b += `<path d="${crescent(cx, cy, R, .8)}" ${fill('shade')}/>`;
+  // Black painted markings, inside the names: a thick rule and a thin one,
+  // three ticks between places, the middle one longer, and a four-pointed star
+  // at each place, larger at Home.
+  b += `<circle cx="${cx}" cy="${cy}" r="${.825 * R}" ${stroke('mInk', .34)}/><circle cx="${cx}" cy="${cy}" r="${.76 * R}" ${stroke('mInk', .16)}/>`;
+  for (let i = 0; i < n; i++) for (let j = 1; j < 4; j++) {
+    const a = (i + j / 4) * 360 / n, [x0, y0] = polar(cx, cy, .825 * R, a), [x1, y1] = polar(cx, cy, (j === 2 ? .76 : .79) * R, a);
+    b += `<line x1="${f2(x0)}" y1="${f2(y0)}" x2="${f2(x1)}" y2="${f2(y1)}" ${stroke('mInk', j === 2 ? .3 : .18)}/>`;
+  }
+  for (let i = 0; i < n; i++) {
+    const a = i * 360 / n, [x, y] = polar(cx, cy, .79 * R, a), z = i ? 1 : 1.2, j = (u, v) => pt([x + u * z, y + v * z]);
+    b += `<path d="M${j(0, -1.8)}Q${j(.17, -.17)} ${j(.85, 0)}Q${j(.17, .17)} ${j(0, 1.8)}Q${j(-.17, .17)} ${j(-.85, 0)}Q${j(-.17, -.17)} ${j(0, -1.8)}Z" transform="rotate(${f2(a)} ${f2(x)} ${f2(y)})" ${fill('mInk')}/>`;
+  }
+  b += labels(defs, g, P, { r: LABEL_R * R, ...sizing(), color: 'mInk', cls: 'm' });
+  // Where the village name goes: the time; under it Håg's mark and a painted
+  // flourish, an S either way ending in a curl, a small diamond between.
+  const my = cy + .47 * R + 3;
+  let flo = `M${cx},${f2(my + .9)}L${cx + .55},${f2(my + 1.5)}L${cx},${f2(my + 2.1)}L${cx - .55},${f2(my + 1.5)}Z`;
+  for (const s of [-1, 1]) {
+    const sc = bez([cx + s * .8, my + 1.5], [cx + s * 2, my + .4], [cx + s * 2.9, my + 2.6], [cx + s * 4.3, my + 1.5], 12);
+    flo += brush(sparse([...sc, ...curl(sc[12], [sc[12][0] - sc[11][0], sc[12][1] - sc[11][1]], .55, 1.5 * Math.PI, -s, 16)]), t => .32 * (1 - .7 * t));
+  }
+  b += timeText(g, 'm', 'mInk') + `<text class="mark" x="${cx + .3}" y="${f2(my)}" text-anchor="middle" ${fill('mInk')}>HÅG</text><path d="${flo}" ${fill('mInk')}/>`;
+  const [hs, tips] = hands(g, moraShaft(R), moraTip(R), { top: .72, step: .06, shadow: .9, color: 'mInk' });
+  return [defs, b + hs + cel(defs, circ(cx, cy, .065 * R), ['mInk', 'mInkHi', 'mInk'], .5) + `<circle cx="${cx}" cy="${cy}" r=".7" ${fill('brass')}/>` + tips];
+}
+
+// ---------- B · Kurbits (first pass, set aside) ----------
+
+const KCOL = [['red', 'redHi', 'redLo'], ['blue', 'blueHi', 'blueLo'], ['green', 'greenHi', 'greenLo'], ['ochre', 'ochreHi', 'ochreLo']];
+
+function gourd(defs, x, y, rot, s) {
+  const onion = (k, oy) => {
+    const p = (u, v) => `${x + u * s * k},${y + oy * s + v * s * k}`;
+    return `M${p(0, -1)}C${p(.32, -.75)} ${p(.52, -.45)} ${p(.44, -.18)}C${p(.38, 0)} ${p(.2, .08)} ${p(0, .08)}C${p(-.2, .08)} ${p(-.38, 0)} ${p(-.44, -.18)}C${p(-.52, -.45)} ${p(-.32, -.75)} ${p(0, -1)}Z`;
+  };
+  const leaf = a => cel(defs, `M${x},${y}C${x + .16 * s},${y - .12 * s} ${x + .18 * s},${y - .38 * s} ${x},${y - .52 * s}C${x - .18 * s},${y - .38 * s} ${x - .16 * s},${y - .12 * s} ${x},${y}Z`,
+    KCOL[2], .7, rot + a, x, y);
+  const comma = (u, v, a, k) => `<ellipse cx="${x + u * s}" cy="${y + v * s}" rx="${.025 * s * k}" ry="${.07 * s * k}" transform="rotate(${a} ${x + u * s} ${y + v * s})" ${fill('comma')}/>`;
+  return leaf(-70) + leaf(70) + cel(defs, onion(1, 0), KCOL[0], .9, rot, x, y) + cel(defs, onion(.62, -.17), KCOL[3], .7, rot, x, y)
+    + cel(defs, onion(.3, -.32), KCOL[0], .5, rot, x, y)
+    + `<g transform="rotate(${rot} ${x} ${y})">${comma(-.3, -.42, 25, 1)}${comma(-.37, -.25, 12, .9)}${comma(-.36, -.08, -5, .8)}${comma(.08, -.62, 30, .6)}</g>`;
+}
+
+function kurbits(g) {
+  const { W, H, cx, cy, R } = g, defs = [], P = places(), n = P.length;
+  let b = split(g);
+  for (const [x, y] of [[0, 0], [W, H]]) {
+    const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+    b += gourd(defs, cx + dx / d * 47, cy + dy / d * 47, Math.atan2(dx, -dy) * 180 / Math.PI, Math.min(22, d - 45));
+  }
+  for (let i = 0; i < n; i++) {
+    const a = i * 360 / n, y0 = cy - .92 * R;
+    b += cel(defs, `M${cx},${y0}C${cx + .08 * R},${y0 - .04 * R} ${cx + .075 * R},${y0 - .16 * R} ${cx},${y0 - .23 * R}C${cx - .075 * R},${y0 - .16 * R} ${cx - .08 * R},${y0 - .04 * R} ${cx},${y0}Z`,
+      KCOL[i % 4], .55, a, cx, cy);
+    b += `<ellipse cx="${cx - .028 * R}" cy="${y0 - .12 * R}" rx=".35" ry="1.3" transform="rotate(${a} ${cx} ${cy}) rotate(14 ${cx - .028 * R} ${y0 - .12 * R})" ${fill('comma')}/>`;
+    const y1 = cy - .97 * R;
+    b += cel(defs, `M${cx},${y1}C${cx + .035 * R},${y1 - .04 * R} ${cx + .03 * R},${y1 - .1 * R} ${cx},${y1 - .13 * R}C${cx - .03 * R},${y1 - .1 * R} ${cx - .035 * R},${y1 - .04 * R} ${cx},${y1}Z`,
+      KCOL[2], .4, a + 180 / n, cx, cy);
+  }
+  b += `<circle cx="${cx}" cy="${cy}" r="${R}" ${fill('face')}/><circle cx="${cx}" cy="${cy}" r="${.985 * R}" ${stroke('ochre', .7)}/>`;
+  b += labels(defs, g, P) + timeText(g);
+  const [hs, tips] = hands(g, L => `<line y2="${-(L - 2.4)}" style="stroke-width:.95;stroke-linecap:round"/>`
+    + `<ellipse cx="1.4" cy="${-.38 * L}" rx="1" ry="2.4" transform="rotate(32 1.4 ${-.38 * L})" style="stroke:none"/>`, disc);
+  let hub = cel(defs, circ(cx, cy, .075 * R), KCOL[0], .5) + `<circle cx="${cx}" cy="${cy}" r="${.035 * R}" ${fill('ochre')}/>`;
+  for (let i = 0; i < 6; i++) { const [x, y] = polar(cx, cy, .055 * R, i * 60); hub += `<circle cx="${x}" cy="${y}" r=".35" ${fill('comma')}/>`; }
+  return [defs, b + hs + hub + tips];
+}
+
+// ---------- C · Tomte and Dala horse (first pass, set aside) ----------
+
+const HORSE = 'M3.4,7.8L10.2,7.8C11.1,7.8 11.6,6.4 11.8,4.8L12.3,2.3L12.9,.8L13.7,2.1L15.6,2.6L18.7,5.6C19.3,6.2 19,7.3 18.1,7.4L16.3,7.4C15.5,7.6 15.5,8.6 15.6,9.6L15.6,18.6L13,18.6L12.8,14.3C11,13.5 8.6,13.5 7,14.3L6.8,18.6L4.2,18.6L4,13C3,12.6 2.8,11.4 3,10.2L1.1,11.4L2.4,8.6Z';
+const horse = i => `<g class="horse"><path d="${HORSE}" transform="translate(-10 -10)" style="fill:var(--who${i})"/>`
+  + `<path d="M5.4,7.8C5.8,11.2 10.2,11.2 10.6,7.8Z" transform="translate(-10 -10)" ${fill('trim')}/>`
+  + `<path d="M6.8,8.8C7.4,10 8.6,10 9.2,8.8" transform="translate(-10 -10)" style="fill:none;stroke:var(--who${i});stroke-width:.5"/>`
+  + `<path d="M12,5.2L15.6,6.9" transform="translate(-10 -10)" style="fill:none;stroke:var(--trim);stroke-width:.6"/>`
+  + `<circle cx="4.6" cy="-6.1" r=".5" ${fill('face')}/></g>`;
+
+function spruce(x, y, h) {
+  const tier = (w, b, t) => `<path d="M${x - w},${y + b}L${x},${y + t}L${x + w},${y + b}Z" ${fill('spruce')}/><path d="M${x},${y + t}L${x + w},${y + b}L${x},${y + b}Z" ${fill('spruceLo')}/>`;
+  return `<rect x="${x - .05 * h}" y="${y - .02 * h}" width="${.1 * h}" height="${.1 * h}" ${fill('trunk')}/>`
+    + tier(.4 * h, 0, -.55 * h) + tier(.32 * h, -.28 * h, -.8 * h) + tier(.22 * h, -.55 * h, -h);
+}
+
+function cottage(defs, x, y) {
+  return cel(defs, `M${x},${y - 9}h16v9h-16Z`, ['falu', 'faluHi', 'faluLo'], .5)
+    + `<rect x="${x + 11}" y="${y - 15.5}" width="2" height="4" ${fill('roof')}/>`
+    + `<path d="M${x - 1.5},${y - 9}L${x + 8},${y - 15}L${x + 17.5},${y - 9}Z" ${fill('roof')}/>`
+    + `<rect x="${x}" y="${y - 9}" width=".9" height="9" ${fill('trim')}/><rect x="${x + 15.1}" y="${y - 9}" width=".9" height="9" ${fill('trim')}/>`
+    + `<rect x="${x + 4.5}" y="${y - 7}" width="4.2" height="3.6" style="fill:var(--window);stroke:var(--trim);stroke-width:.6"/>`
+    + `<rect x="${x + 11}" y="${y - 6.5}" width="2.8" height="6.5" ${fill('faluLo')}/>`;
+}
+
+function tomte(defs, cx, cy, R) {
+  const u = R / 100, p = (a, b) => `${cx + a * u},${cy + b * u}`;
+  return `<path d="M${p(-9, 16)}L${p(-6, 0)}L${p(6, 0)}L${p(9, 16)}Q${p(0, 19)} ${p(-9, 16)}Z" ${fill('coat')}/>`
+    + `<path d="M${p(-7.5, -6)}Q${p(-8, 8)} ${p(0, 14)}Q${p(8, 8)} ${p(7.5, -6)}Z" ${fill('beard')}/>`
+    + cel(defs, `M${p(-8.5, -5)}Q${p(-4, -20)} ${p(4, -32)}Q${p(3, -18)} ${p(8.5, -5)}Z`, ['hat', 'hatHi', 'hatLo'], .6)
+    + `<circle cx="${cx}" cy="${cy - 4 * u}" r="${3 * u}" ${fill('nose')}/>`;
+}
+
+function folk(g) {
+  const { W, H, cx, cy, R } = g, defs = [], P = places(), n = P.length;
+  let b = split(g);
+  for (const [t, h] of [[.84, 12], [.9, 15], [.955, 10]]) b += spruce(W * (1 - t), H * t, h);
+  b += cottage(defs, W - 20, H);
+  b += cel(defs, circ(cx, cy, 1.08 * R), ['falu', 'faluHi', 'faluLo'], .8);
+  for (let i = 0; i < 40; i++) { const [x, y] = polar(cx, cy, 1.04 * R, i * 9); b += `<circle cx="${x}" cy="${y}" r=".45" ${fill('trim')}/>`; }
+  b += `<circle cx="${cx}" cy="${cy}" r="${R}" ${fill('face')}/>`;
+  for (let i = 0; i < n; i++) { const [x, y] = polar(cx, cy, .955 * R, i * 360 / n); b += `<circle cx="${x}" cy="${y}" r=".9" ${fill('falu')}/>`; }
+  b += labels(defs, g, P) + timeText(g);
+  const [hs, tips] = hands(g, L => `<line y2="${-(L - 2.6)}" style="stroke-width:.6;stroke-linecap:round"/>`, horse);
+  return [defs, b + hs + tomte(defs, cx, cy, R) + tips];
+}
+
+// ---------- Drawing and motion ----------
+
+const geoPlain = shape => { const [W, H] = SHAPES[shape]; return { W, H, cx: W / 2, cy: H / 2, R: 40 }; };
+const SCREENS = [
+  ['moraClean', geoMora, mora2],
+  ['kurbits', geoPlain, kurbits], ['folk', geoPlain, folk],
+];
+
+function build() {
+  const label = PEOPLE.slice(0, state.people).map(([name], i) => `${name}: ${where(i).name}`).join('. ');
+  for (const [id, geo, fn] of SCREENS) {
+    const el = document.getElementById(id), g = geo(state.shape), [defs, body] = fn(g);
+    el.className = `stage ${state.shape}${id.startsWith('mora') ? ' big' : ''}`;
+    // The Mora clock at the screen's real size.
+    if (id.startsWith('mora')) Object.assign(el.style, { width: `${g.W * state.px / 100}px`, height: `${g.H * state.px / 100}px` });
+    el.innerHTML = svg(g, defs, body, label);
+    el.geo = g;
+  }
+  const P = places();
+  document.getElementById('sections').textContent = `${P.length} sections; at most ${P.max} at ${state.px} px.`
+    + (P.hidden.length ? ` Hidden: ${P.hidden.join(', ')}.` : '');
+  tick();
+  draw();
+}
+
+// Where each hand points: its place. Where others share it, the longest
+// points straight at it and the rest, as they get shorter, alternate ZIP
+// degrees to its left (anticlockwise) and right, like a zipper.
+const ZIP = 9;
+function targets() {
+  const P = places(), n = P.length;
+  const slot = PEOPLE.slice(0, state.people).map((_, i) => P.findIndex(p => p.key === where(i).key));
+  return slot.map((s, i) => {
+    // Hands get shorter by person, so `same` runs longest first.
+    const same = slot.map((x, j) => x === s ? j : -1).filter(j => j >= 0), k = same.indexOf(i);
+    return s * 360 / n + (k ? (k % 2 ? -ZIP : ZIP) : 0);
+  });
+}
+
+let cur = [], from = [], to = [], t0 = 0, raf = 0;
+function retarget() {
+  to = targets();
+  // The short way round.
+  from = to.map((a, i) => cur[i] === undefined ? a : a - (((a - cur[i]) % 360 + 540) % 360 - 180));
+  cancelAnimationFrame(raf);
+  if (state.reduce) { cur = to.slice(); draw(); return; }
+  t0 = performance.now();
+  raf = requestAnimationFrame(step);
+}
+function step(now) {
+  const k = Math.min(1, (now - t0) / 1800), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+  cur = to.map((a, i) => from[i] + (a - from[i]) * e);
+  draw();
+  if (k < 1) raf = requestAnimationFrame(step);
+}
+function draw() {
+  for (const el of document.querySelectorAll('.stage')) {
+    const { cx, cy } = el.geo;
+    el.querySelectorAll('.hand').forEach(h => {
+      const o = +h.dataset.off || 0;
+      h.setAttribute('transform', `translate(${o} ${o}) rotate(${cur[h.dataset.i] ?? 0} ${cx} ${cy})`);
+    });
+    el.querySelectorAll('.tip').forEach(t => {
+      const a = cur[t.dataset.i] ?? 0, o = +t.dataset.off || 0, [x, y] = polar(cx, cy, +t.dataset.l, a), horse = t.querySelector('.horse');
+      // Horses stand upright and face the way round the dial they're on.
+      const flip = horse && ((a % 360) + 360) % 360 > 180 ? ' scale(-1 1)' : '';
+      t.setAttribute('transform', `translate(${x + o} ${y + o})${horse ? ' scale(.48)' : ''}${flip}`);
+    });
+  }
+}
+// The pendulum: a slow swing, still with reduced motion.
+function swing(now) {
+  const a = state.reduce ? 0 : 3.2 * Math.sin(now / 2400 * 2 * Math.PI);
+  document.querySelectorAll('.pend').forEach(p => p.setAttribute('transform', `rotate(${a} ${p.dataset.cx} ${p.dataset.cy})`));
+  requestAnimationFrame(swing);
+}
+requestAnimationFrame(swing);
+function tick() {
+  const now = new Date(), s = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  document.querySelectorAll('.time').forEach(t => t.textContent = s);
+}
+setInterval(tick, 10000);
+
+// ---------- Controls ----------
+
+const status = document.getElementById('status');
+function moved(text) { status.textContent = text; build(); retarget(); }
+// Anywhere a person can be: home, any zone (shown or hidden), a state this
+// household can show. Arriving in a zone makes it the most recently visited.
+const spots = () => ['home', ...ZONES.slice(0, state.zones).map(z => z.id), ...STATES.filter(k => places().some(p => p.key === k))];
+function arrive(i, k) { state.at[i] = k; const z = ZONES.find(z => z.id === k); if (z) z.seen = 0; }
+function moveSomeone() {
+  const i = Math.floor(Math.random() * state.people), here = where(i);
+  const others = spots().filter(k => k !== here.key && !here.members?.includes(k));
+  arrive(i, others[Math.floor(Math.random() * others.length)]);
+  moved(`${PEOPLE[i][0]}: ${here.name} → ${where(i).name}`);
+}
+document.getElementById('move').onclick = moveSomeone;
+document.getElementById('home').onclick = () => { state.at = state.at.map(() => 'home'); moved('Everyone home'); };
+document.getElementById('shuffle').onclick = () => {
+  const S = spots(); state.at.forEach((_, i) => arrive(i, S[Math.floor(Math.random() * S.length)])); moved('Shuffled');
+};
+let auto = 0;
+document.getElementById('auto').onclick = e => {
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', on);
+  clearInterval(auto); if (on) auto = setInterval(moveSomeone, 5000);
+};
+
+function group(attr, apply) {
+  const bs = document.querySelectorAll(`[data-${attr}]`);
+  bs.forEach(b => b.onclick = () => { bs.forEach(x => x.setAttribute('aria-pressed', x === b)); apply(b.dataset[attr]); });
+}
+group('light', v => { document.body.classList.add('animate'); document.body.style.setProperty('--daylight', v); });
+group('shape', v => { state.shape = v; build(); });
+group('lang', v => { state.swedish = v === '1'; build(); retarget(); });
+group('px', v => { state.px = +v; build(); retarget(); });
+group('tracker', v => { state.tracker = v; build(); retarget(); });
+document.getElementById('reduce').onchange = e => { state.reduce = e.target.checked; };
+for (const id of ['people', 'zones']) {
+  const r = document.getElementById(id), o = document.getElementById(`${id}Out`);
+  const set = () => { o.textContent = r.value; state[id] = +r.value; };
+  r.oninput = () => { set(); build(); retarget(); };
+  set();
+}
+
+build();
+retarget();
+// Labels are measured in Håg's font: measure again once it has loaded.
+document.fonts.load("600 10px 'Haag Open Sans'").then(() => { build(); retarget(); });
+</script>
+</body>
+</html>

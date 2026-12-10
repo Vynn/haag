@@ -115,6 +115,26 @@ The Workshop glance's alerts (`glances.verkstad.alerts`):
 | `failed` | A print failed: a warning. A tap dismisses it, and the printer leaves the glance. | |
 | `error` | A printer's print is paused for a problem: a warning. See [alerts](alerts.md#3d-printer-alerts). | 900 |
 
+Kurragömma (`glances.kurragoemma`) has no settings of its own: turn it on with `enabled: true`. The overall `easter_eggs` has to be on too. It raises no alerts.
+
+What's on its face comes from Home Assistant, so that's where to change it:
+
+- **People** are those Håg shows, in their [colors](#people), longest hand first. Links between people aren't followed here: someone without a location of their own is Being Cheeky.
+- **Zones** are all of Home Assistant's, except passive ones and those iCloud3 makes where someone stops. Home is at the top and the rest follow clockwise, the nearest first.
+- **Zones share a section** when they have the same name, or icons that mean the same: `mdi:school` (School), `mdi:briefcase` and `mdi:office-building` (Work), `mdi:store` and `mdi:cart` (Shop), `mdi:dumbbell` and `mdi:weight-lifter` (Gym). To keep one apart, change its name or icon, or add a Proximity entry for it. The entry has to keep the zone's name.
+- **On a small screen,** or past 12 sections, the zones nobody has been in for longest are left out, going back ten days. A zone someone is in always shows.
+
+Between zones, people are in one of four states:
+
+| State | When |
+|---|---|
+| On the Move | Proximity says they're going towards or away from its zone, or iCloud3 says so. |
+| Lingering | Stopped outside every zone: for 30 minutes by Proximity, or as soon as iCloud3 says so. |
+| Wandering | Outside every zone otherwise. |
+| Being Cheeky | Home Assistant doesn't know where they are. |
+
+On the Move and Lingering are on the face only with Proximity or iCloud3.
+
 ## Day and night
 
 ```yaml
@@ -243,7 +263,7 @@ Håg checks Home Assistant's setup for what it shows, and says what's missing an
 |---|---|---|
 | Sensors with no area (on the entity or its device): indoor readings, thermostats, and the sensors of household alerts that are on | `area` | They're on no floor, so their readings don't show, and alerts name the device instead of the room. |
 | Areas with no floor that hold such sensors | `floor` | Their sensors are on no floor. |
-| People with no trackers who don't follow anyone | `person` | They're never shown. |
+| People with no trackers who don't follow anyone | `person` | They're never shown. Left out while Kurragömma is on, where they're Being Cheeky. |
 | No floor named Exterior, Outdoor or Outside (and no outdoor temperature set) | `exterior` | Outdoor temperature, humidity and air quality aren't found. |
 | Indoor readings in a unit Håg doesn't read, for alerts that are on | `units` | They aren't watched for alerts. |
 | No sun entity | `sun` | Day and night switch at 6:00 and 18:00. |

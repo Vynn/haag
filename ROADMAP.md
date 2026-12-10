@@ -120,12 +120,12 @@ The first glance after Overview: washers, dryers, washer-dryers and dishwashers.
 
 ## 0.8 · Kurragömma glance
 
-- [ ] A clock face with a hand for each person Håg follows, pointing at where they are
-- [ ] Places from Home Assistant's zones, with states in between (on the way, say) from trackers that report more, such as iCloud3
-- [ ] The face drawn from the household's own places, changing as they do
-- [ ] Each person's hand in their color from the settings
-- [ ] An easter egg: shown only while easter eggs are on
-- [ ] Layout helpers reviewed as this glance is built
+- [x] A clock face with a hand for each person Håg follows, pointing at where they are
+- [x] Places from Home Assistant's zones, with states in between (on the way, say) from trackers that report more, such as iCloud3
+- [x] The face drawn from the household's own places, changing as they do
+- [x] Each person's hand in their color from the settings
+- [x] An easter egg: shown only while easter eggs are on
+- [x] Layout helpers reviewed as this glance is built
 
 ## 0.9 · Doorbell and deliveries glance
 

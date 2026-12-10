@@ -2,6 +2,31 @@
 
 All notable changes, by version. Versions follow the [roadmap](ROADMAP.md): a minor version per milestone, and until 1.0 patch versions for the builds between them.
 
+## 0.8.0 · unreleased
+
+A new glance, Kurragömma: where everyone is, on a clock face. A pre-release.
+
+### Added
+
+- Kurragömma glance (`kurragoemma`), built in and off until turned on: a painted clock with a hand for each person, in their color, pointing at the zone they're in or at a state in between: On the Move, Lingering, Wandering or Being Cheeky. It takes turns on the screen for ten minutes after someone arrives at or leaves a zone. It's an easter egg, so it shows only while easter eggs are on. See [configuration](docs/configuration.md#glances).
+- Its face is drawn from your own zones. Home is at the top and the others follow by distance; zones with the same name or kind share a place, and when there are more than fit, those nobody has visited for longest are left out.
+- On the Move and Lingering come from Home Assistant's Proximity integration or from iCloud3. Without either, people outside every zone are Wandering.
+- For development, the readings check also runs a made-up household for this glance. See [development](docs/development.md#readings-check).
+
+### Changed
+
+- People with no tracker no longer raise a setup warning while Kurragömma is on: they're shown there, as Being Cheeky.
+
+### Breaking
+
+- For glance authors: Håg pairs blocks across the split by itself. The `pair` layout helper is gone, and `starts` no longer takes a `margin`: it keeps the one Overview and Workshop both used. See [layout helpers](docs/glances.md#layout-helpers).
+
+### Known issues
+
+- Not yet seen on a wall display or a Raspberry Pi. It was checked on stand-in data, and for a short while against a live Home Assistant on a desktop.
+- Proximity works out a direction only when a tracker reports. Someone who stops while their tracker goes quiet can stay On the Move until it reports again.
+- With more than seven people, several at one place can hide some of each other's monograms.
+
 ## 0.7.2 · 2026-12-07
 
 A fix from the live check of 0.7.1. A pre-release.

@@ -583,5 +583,356 @@
     }
    }
   }
+ },
+ "Kurragömma · People at the start": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Home",
+    "Kim Ek: Wandering",
+    "Robin: Being Cheeky",
+    "Sam: School"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Alex leaves home": {
+  "kurragoemma": {
+   "asks": true,
+   "hands": [
+    "Alex: On the Move",
+    "Kim Ek: Wandering",
+    "Robin: Being Cheeky",
+    "Sam: School"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Alex stops; ten minutes have passed": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Wandering",
+    "Kim Ek: Wandering",
+    "Robin: Being Cheeky",
+    "Sam: School"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Half an hour later, a stop is lingering": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Lingering",
+    "Kim Ek: Lingering",
+    "Robin: Being Cheeky",
+    "Sam: School"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Home Assistant restarts": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Being Cheeky",
+    "Kim Ek: Lingering",
+    "Robin: Being Cheeky",
+    "Sam: Being Cheeky"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · They are known again, Alex somewhere else": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Lingering",
+    "Robin: Being Cheeky",
+    "Sam: School"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Sam's state names no zone": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Lingering",
+    "Robin: Being Cheeky",
+    "Sam: Wandering"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Sam goes from one school to the other": {
+  "kurragoemma": {
+   "asks": true,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Lingering",
+    "Robin: Being Cheeky",
+    "Sam: School"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Sam stops outside every zone, by iCloud3": {
+  "kurragoemma": {
+   "asks": true,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Lingering",
+    "Robin: Being Cheeky",
+    "Sam: Lingering"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Sam travels on": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Lingering",
+    "Robin: Being Cheeky",
+    "Sam: On the Move"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Sam is far from home, by iCloud3": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Lingering",
+    "Robin: Being Cheeky",
+    "Sam: On the Move"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Kim is in one of two parks, Robin in a passive zone": {
+  "kurragoemma": {
+   "asks": true,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Park",
+    "Robin: Wandering",
+    "Sam: On the Move"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · On a small screen, zones hide": {
+  "kurragoemma": {
+   "asks": true,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Park",
+    "Robin: Wandering",
+    "Sam: On the Move"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Office",
+    "Park",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Someone arrives at a hidden zone": {
+  "kurragoemma": {
+   "asks": true,
+   "hands": [
+    "Alex: Cabin",
+    "Kim Ek: Park",
+    "Robin: Wandering",
+    "Sam: On the Move"
+   ],
+   "sections": [
+    "Home",
+    "Office",
+    "Park",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Easter eggs are off": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Cabin",
+    "Kim Ek: Park",
+    "Robin: Wandering",
+    "Sam: On the Move"
+   ],
+   "sections": [
+    "Home",
+    "Office",
+    "Park",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
  }
 }

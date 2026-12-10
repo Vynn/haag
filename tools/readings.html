@@ -10,7 +10,8 @@
   house, one machine for each appliance integration and one printer for
   each printer integration. It steps their states through a few cycles and
   compares what Håg shows, raises and keeps after each step with
-  readings.json.
+  readings.json. A second house, made of zones, people and trackers, does
+  the same for Kurragömma, its clock moving on between steps.
 
   Run tools/dev-server.py, then open http://127.0.0.1:8117/tools/readings.html
   After an intended change, look over the new readings (the box at the
@@ -48,11 +49,11 @@
 <script>
   // One fixed moment, and Håg's browser storage kept on this page only: a
   // run repeats exactly, and nothing the test page saved is touched.
-  const NOW = Date.parse('2026-01-15T15:04:00Z');
+  let clock = Date.parse('2026-01-15T15:04:00Z');   // moved on only in the second house
   const RealDate = Date;
   window.Date = class extends RealDate {
-    constructor(...a) { if (a.length) super(...a); else super(NOW); }
-    static now() { return NOW; }
+    constructor(...a) { if (a.length) super(...a); else super(clock); }
+    static now() { return clock; }
   };
   const kept = {};
   const own = { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = String(v); }, removeItem: k => { delete kept[k]; } };
@@ -66,7 +67,7 @@
   import '../dist/haag.js';
 
   const MIN = 60e3, H = 3600e3;
-  const iso = ms => new RealDate(NOW + ms).toISOString();
+  const iso = ms => new RealDate(clock + ms).toISOString();
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ----- The stand-in Home Assistant -----
@@ -79,7 +80,7 @@
     ({ entity_id: id, state: String(value), attributes, last_changed: iso(changed), last_updated: iso(changed), context: {} });
   // An entity: in the registry (o: device, area, tk, uid, name, disabled) and, unless disabled, with a state.
   const add = (id, platform, value, attributes = {}, o = {}) => {
-    reg.push({ entity_id: id, platform, device_id: o.device ?? null, area_id: o.area ?? null, config_entry_id: `e-${platform}`,
+    reg.push({ id: o.id ?? `r-${id}`, entity_id: id, platform, device_id: o.device ?? null, area_id: o.area ?? null, config_entry_id: `e-${platform}`,
       unique_id: o.uid ?? id, translation_key: o.tk ?? null, original_name: o.name ?? null, disabled_by: o.disabled ? 'integration' : null, hidden_by: null });
     if (!o.disabled) states[id] = state(id, value, { friendly_name: o.name ?? id, ...attributes });
   };
@@ -156,12 +157,15 @@
     add(`${domain}.${of('d-mr', key)}`, 'moonraker', value, attributes, { device: 'd-mr', uid: `e-moonraker_${key}` });
   }
 
+  let proximity = [], past = {};   // Proximity entries' titles, the recorder's history
   const callWS = async m => {
     if (m.type === 'config/entity_registry/list') return reg.map(e => ({ ...e }));
     if (m.type === 'config/device_registry/list') return devices;
     if (m.type === 'config/area_registry/list') return areas;
     if (m.type === 'config/floor_registry/list') return floors;
     if (m.type === 'manifest/list') return [{ domain: 'standin', iot_class: 'local_push' }];
+    if (m.type === 'config_entries/get') return proximity.map(title => ({ domain: 'proximity', title }));
+    if (m.type === 'history/history_during_period') return past;
     if (m.type === 'call_service' && m.domain === 'calendar') return { response: { 'calendar.family': { events } } };
     return {};
   };
@@ -289,6 +293,72 @@
     placements[name] = placed(host);
   }
 
+  // ----- The second house, for Kurragömma: zones, people and trackers -----
+
+  host.remove();
+  reg.length = devices.length = 0;
+  for (const id of Object.keys(states)) delete states[id];
+
+  const KM = 1 / 111.2;   // degrees
+  const zone = (id, name, icon, km, more = {}) => add(`zone.${id}`, 'zone', 0, { icon: `mdi:${icon}`, latitude: km * KM, longitude: 0, radius: 100, passive: false, ...more }, { name });
+  zone('home', 'The House', 'home', 0);
+  zone('northside', 'Northside', 'school', 2); zone('riverside', 'Riverside', 'school', 9);   // share an icon
+  zone('hillcrest', 'Hillcrest', 'school', 12);                                              // the same icon, but with a Proximity entry
+  zone('market', 'Market', 'store', 3); zone('office', 'Office', 'briefcase', 4);
+  zone('park', 'Park', 'tree', 6); zone('park_2', 'park ', 'pine-tree', 7);                  // share a name
+  zone('cabin', 'Cabin', 'home', 140);
+  zone('depot', 'Depot', 'truck', 5, { passive: true });
+  zone('ic3_stationary_1', 'StatZon1', 'numeric-1-circle', 30);
+  // Alex and Kim: Proximity, one tracked as a person, one by a tracker that
+  // isn't in the registry. Sam: iCloud3. Robin: no tracker, linked to Alex.
+  add('person.alex', 'person', 'home', { device_trackers: [] }, { name: 'Alex', id: 'reg-alex' });
+  add('person.kim', 'person', 'not_home', { device_trackers: ['device_tracker.kim_phone'] }, { name: 'Kim Ek' });
+  add('person.robin', 'person', 'unknown', { device_trackers: [] }, { name: 'Robin' });
+  add('device_tracker.sam_phone', 'icloud3', 'Northside', {}, { uid: 'icloud3_sam_phone' });
+  add('person.sam', 'person', 'Northside', { device_trackers: ['device_tracker.sam_phone'] }, { name: 'Sam' });
+  add('sensor.alex_direction', 'proximity', 'arrived', {}, { tk: 'dir_of_travel', uid: 'e1_reg-alex_dir_of_travel' });
+  add('sensor.kim_direction', 'proximity', 'stationary', {}, { tk: 'dir_of_travel', uid: 'e1_device_tracker.kim_phone_dir_of_travel' });
+  add('sensor.nearest_direction', 'proximity', 'towards', {}, { tk: 'nearest_dir_of_travel', uid: 'e1_dir_of_travel' });   // nobody's
+  add('sensor.sam_phone_dir_of_travel', 'icloud3', 'inZone', {}, { uid: 'icloud3_sam_phone_dir_of_travel' });
+  proximity = ['The House', 'Hillcrest'];
+  const days = n => (clock - n * 24 * H) / 1000;
+  past = { 'person.alex': [{ s: 'home', lu: days(10) }, { s: 'Cabin', lu: days(6) }, { s: 'home', lu: days(5) }, { s: 'Market', lu: days(2) }, { s: 'home', lu: days(1.9) }],
+    'person.sam': [{ s: 'Hillcrest', lu: days(10) }, { s: 'Office', lu: days(4) }, { s: 'Northside', lu: days(3) }] };
+  now = states;
+
+  const CLOCK = [   // name, minutes since the step before, changes, or a function
+    ['People at the start', 0, {}],
+    ['Alex leaves home', 1, { 'person.alex': 'not_home', 'sensor.alex_direction': 'away_from' }],
+    ['Alex stops; ten minutes have passed', 11, { 'sensor.alex_direction': 'stationary' }],
+    ['Half an hour later, a stop is lingering', 31, { 'person.robin': 'unknown' }],
+    ['Home Assistant restarts', 1, { 'person.alex': 'unknown', 'person.sam': 'unavailable', 'sensor.alex_direction': 'unknown' }],
+    ['They are known again, Alex somewhere else', 1, { 'person.alex': 'Office', 'person.sam': 'Northside', 'sensor.alex_direction': 'stationary' }],
+    ["Sam's state names no zone", 1, { 'person.sam': 'StatZon9' }],
+    ['Sam goes from one school to the other', 1, { 'person.sam': 'Riverside' }],
+    ['Sam stops outside every zone, by iCloud3', 11, { 'person.sam': 'StatZon1', 'sensor.sam_phone_dir_of_travel': 'inStatZone' }],
+    ['Sam travels on', 11, { 'person.sam': 'not_home', 'sensor.sam_phone_dir_of_travel': 'TowardsHome' }],
+    ['Sam is far from home, by iCloud3', 0, { 'sensor.sam_phone_dir_of_travel': 'FarAway' }],
+    ['Kim is in one of two parks, Robin in a passive zone', 1, { 'person.kim': ['Park', { in_zones: ['zone.park_2'] }], 'person.robin': 'Depot' }],
+    ['On a small screen, zones hide', 0, () => Object.assign(document.getElementById('frame').style, { width: '320px', height: '320px' })],
+    ['Someone arrives at a hidden zone', 1, { 'person.alex': 'Cabin' }],
+    ['Easter eggs are off', 0, () => house.setConfig({ ...home, easter_eggs: false })],
+  ];
+  const home = (await Strategy.generate({ type: 'custom:haag', glances: { kurragoemma: { enabled: true } }, providers: { people: { links: { 'person.robin': 'person.alex' } } } }, hassOf(now))).views[0].cards[0];
+  const house = document.createElement(home.type.replace('custom:', ''));
+  house.setConfig(home);
+  house.hass = hassOf(now);
+  document.getElementById('frame').append(house);
+  await wait(1500);
+  for (const [name, minutes, changes] of CLOCK) {
+    clock += minutes * MIN;
+    if (typeof changes === 'function') changes();
+    else apply(changes);
+    house.hass = hassOf(now);
+    await wait(800);
+    const k = house._running.get('kurragoemma'), face = k?.el.shadowRoot.querySelector('.face');
+    readings[`Kurragömma · ${name}`] = { kurragoemma: k ? { asks: !!k.wants, hands: face.getAttribute('aria-label').split('. '), sections: k.el._sect.map(s => s.name) } : null };
+  }
+
   // ----- Compare -----
 
   const expected = size ? null : await fetch('./readings.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -310,7 +380,7 @@
   sum.textContent = size ? 'Another size: readings not compared.' : !expected ? 'No readings.json to compare with.' : failed ? `${failed} of ${n} readings differ.` : `All ${n} readings match.`;
   sum.className = expected && !failed ? 'ok' : 'err';
   document.getElementById('now').value = JSON.stringify(readings, null, 1);
-  Object.assign(window, { readings, placements, host });
+  Object.assign(window, { readings, placements, host, house });
 </script>
 </body>
 </html>

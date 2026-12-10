@@ -12,7 +12,6 @@ const REST = 7200;          // seconds a printer stays after its print ends (set
 const SHOWN = 3;            // printers taking turns; the rest are counted
 const SNAPSHOT = 10 * 1000; // ms between camera snapshots
 const LIVE = 1;             // seconds between live frames (Home Assistant's floor is .5)
-const PAIR_LEFT_MARGIN = 0.028;   // as Overview's: the clock's least room on the left
 const READOUTS = .88;       // the readouts' bottom, as a share of the short side from the top
 const ACTIVE = ['preparing', 'heating', 'printing', 'paused'];
 const ENDED = ['finished', 'failed', 'cancelled'];
@@ -678,7 +677,7 @@ class WorkshopPrinter extends HTMLElement {
     // The clock as tall as the job's first block, AM/PM top-aligned to it.
     const known = new Map(), edges = l.fitClock(time, upper[0], lower[0]);
     known.set(upper[0], edges[0]).set(lower[0], edges[1]);
-    const start = l.starts(upper[0], lower[0], { cgap, margin: PAIR_LEFT_MARGIN, edges }) ?? { up: cy - cgap, down: cy + cgap };
+    const start = l.starts(upper[0], lower[0], { cgap, edges }) ?? { up: cy - cgap, down: cy + cgap };
     const clock = l.stack(upper, start.up, { up: true, cgap, known }).placed.find(p => p.el.contains(time));
     this._haag.clock.place({ ...l.clockIn(time, clock.el, clock.x, clock.y), color: 'var(--n-text)' });
     const jobEnd = l.stack(lower, start.down, { cgap, known }).end - cgap;

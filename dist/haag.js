@@ -20,7 +20,7 @@
 import { GROUNDS, HEX, ON, PEOPLE_PALETTE, discoverColors, tint } from './core/colors.js?v=1';
 import { WX_REFRESH, WX_SOURCES, discoverWeather, readWeather, weatherAlerts } from './core/weather-alerts.js?v=1';
 
-const VERSION = '0.7.2';
+const VERSION = '0.8.0';
 const MANIFEST = 'haag/v1';   // config format marker
 
 /* ------------------------------------------------------------------------
@@ -807,6 +807,9 @@ function setupChecks(hass, reg, settings) {
   const areaName = Object.fromEntries(reg.areas.map(a => [a.area_id, a.name]));
 
   const people = discoverPeople(hass, settings.providers.people);
+  // Kurragömma shows everyone: with no tracker, they're Being Cheeky.
+  const { def, defOn, order, easterEggs } = settings;
+  const everyone = easterEggs && (order.includes('kurragoemma') || (def === 'kurragoemma' && defOn));
   // Indoor readings for alerts that are on, in a unit with no limit.
   const exterior = reg.floors.find(isExterior)?.floor_id;
   const units = on.filter(e => {
@@ -824,7 +827,7 @@ function setupChecks(hass, reg, settings) {
         .map(id => ({ id, name: areaName[id] || id })) },
     { key: 'person', row: true, title: 'People never shown',
       says: 'No trackers, and not following anyone. Give them a tracker in Home Assistant, or have them follow someone under People and calendars.',
-      items: people.ids.filter(id => !hass.states[id]?.attributes?.device_trackers?.length && !people.links[id])
+      items: everyone ? [] : people.ids.filter(id => !hass.states[id]?.attributes?.device_trackers?.length && !people.links[id])
         .map(id => ({ id, name: nameOf(id) })) },
     { key: 'exterior', title: 'No outdoor floor',
       says: "Outdoor temperature, humidity and air quality aren't found. Name a floor Exterior, Outdoor or Outside, or choose them under Outdoor.",
@@ -861,7 +864,7 @@ function setupLine(check) {
    ------------------------------------------------------------------------ */
 
 const GLANCE_FORMAT = 'haag-glance/v1';
-const BUILT_IN = ['sinnesro', 'vitvaror', 'verkstad'];
+const BUILT_IN = ['sinnesro', 'vitvaror', 'verkstad', 'kurragoemma'];
 const DEFAULT_GLANCE = 'sinnesro';
 const CYCLE = 30;           // seconds per turn when glances take turns (10–60)
 const INSTANCES_MAX = 3;    // instances of one glance, sharing its turn
@@ -1046,6 +1049,7 @@ function runsIn(key) {
    ------------------------------------------------------------------------ */
 
 const SPLIT_GAP = 2.5;      // units between content and the split
+const PAIR_MARGIN = .028;   // least room left of two paired blocks, of the shorter side: wide times (10:00) don't press against the edge
 const SCREEN_EDGE = .02;    // margin at the screen's edges, of its shorter side
 
 // Styles for blocks placed along the split (haag.layout.css): the stage,
@@ -1219,24 +1223,6 @@ function layoutOn(stage, { graphics = 'svg, img, ha-icon' } = {}, band) {
       const xs = [top, bottom].map(y => cx + (distance - ca * (y - cy)) / sa);
       return distance < 0 ? Math.min(W - edge, ...xs) : Math.max(edge, ...xs);
     },
-    // Two elements side by side across the split, each a gap from it:
-    // centered on the middle, or, with the alert row showing, slid apart
-    // along the split to clear it by `clear`. Measures once (`edges`: the
-    // two's, when already measured) and returns at(shift): shift slides
-    // the pair up the line, stagger (px) sets them apart in height. Each
-    // side is { x, y, left, clamped }, y its top.
-    pair(upper, lower, { stagger = 0, clear, edges } = {}) {
-      const [u, d] = edges ?? l.edges([upper, lower]), gap = l.gap;
-      const cu = l.corners(upper), cd = l.corners(lower);
-      clear ??= gap;
-      return (shift = 0) => {
-        const { cy } = screen(), row = band();
-        const ub = row.showing ? row.top - clear : cy - shift - stagger / 2 + (u.bottom - u.top) / 2;
-        const dt = row.showing ? row.bottom + clear : cy - shift + stagger / 2 - (d.bottom - d.top) / 2;
-        const uy = ub - u.bottom, dy = dt - d.top;
-        return { upper: { ...split(cu, uy, -gap), y: uy }, lower: { ...split(cd, dy, gap), y: dy } };
-      };
-    },
 
     // ----- Blocks in two stacks along the split, as Overview's -----
 
@@ -1263,25 +1249,26 @@ function layoutOn(stage, { graphics = 'svg, img, ha-icon' } = {}, band) {
     },
     // Where the two stacks start: the visible bottom of the first upper
     // block (`up`) and the visible top of the first lower one (`down`).
-    // With the alert row showing, `cgap` clear of it. Without it, the two
-    // sit side by side across the split: centered on the middle, or slid
-    // up the line just far enough for the upper to keep `margin` (a share
-    // of the screen's shorter side) on its left. null when no height fits
-    // both. `edges`: the two's, when already measured.
-    starts(upper, lower, { cgap = 0, margin = 0, edges } = {}) {
+    // With the alert row showing, `cgap` clear of it. Without it, Håg pairs
+    // the two side by side across the split, each a gap from it: centered
+    // on the middle, or slid up the line just far enough for the upper to
+    // keep PAIR_MARGIN on its left. null when no height fits both. `edges`:
+    // the two's, when already measured.
+    starts(upper, lower, { cgap = 0, edges } = {}) {
       const { W, H, cy } = screen(), row = band();
       if (row.showing || !upper || !lower) {
         const half = row.showing ? (row.bottom - row.top) / 2 : 0;
         return { up: cy - half - cgap, down: cy + half + cgap };
       }
-      const [u, d] = edges ?? l.edges([upper, lower]), at = l.pair(upper, lower, { edges: [u, d] });
+      const [u, d] = edges ?? l.edges([upper, lower]), gap = l.gap, cu = l.corners(upper), cd = l.corners(lower);
       const m = Math.min(W, H);
       let best = null;
       for (let shift = 0; shift <= H / 2; shift += m * .005) {
-        const { upper: t, lower: f } = at(shift);
-        if (t.clamped || f.clamped) continue;
-        if (!best || t.left > best.left) best = { left: t.left, up: t.y + u.bottom, down: f.y + d.top };
-        if (t.left >= margin * m) break;
+        const up = cy - shift + (u.bottom - u.top) / 2, down = cy - shift - (d.bottom - d.top) / 2;
+        const t = split(cu, up - u.bottom, -gap);
+        if (t.clamped || split(cd, down - d.top, gap).clamped) continue;
+        if (!best || t.left > best.left) best = { left: t.left, up, down };
+        if (t.left >= PAIR_MARGIN * m) break;
       }
       return best && { up: best.up, down: best.down };
     },

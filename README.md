@@ -20,6 +20,8 @@ Håg shows *glances*. The default one, Overview, is the idle screen, split diago
 
 **Workshop**, off until turned on, shows 3D printers while they print, one at a time, up to three taking turns: the printer's camera or the print's picture, its state, the print's name, layer, time left and end, the temperatures and fans, and progress along the split in the loaded filament's color. After a print ends, fails or is cancelled, the printer stays for a while, with an alert unless it was cancelled, until its door opens, it goes idle or the alert is dismissed. A printer whose print stops for a problem raises a warning. It reads [five printer integrations](#3d-printers), core and custom.
 
+**Kurragömma**, off until turned on, shows where everyone is on a painted clock face: a hand for each person, in their color, pointing at one of your zones or at a state in between, such as Wandering. It takes turns on the screen for ten minutes after someone arrives at or leaves a zone. It's an easter egg, so it shows only while easter eggs are on. [Two integrations](#location-trackers) tell it more about people between zones.
+
 Håg is designed square-first and works in portrait and landscape, from a Raspberry Pi kiosk to a tablet or a 4K screen. Colors follow day and night.
 
 ### Weather alerts
@@ -63,6 +65,15 @@ The Workshop glance reads printers from these Home Assistant integrations. Each 
 | Moonraker | Custom | Klipper printers | Not yet |
 
 Some readings are off by default in Home Assistant: PrusaLink's temperatures and fans, and Dremel's progress, temperatures and print name. Turn them on in the integration's entities to show them. Only Bambu Lab reports the filament's color; for the others, progress is drawn in a neutral color. Repetier-Server isn't supported: its integration registers no devices, so Håg can't tell its printers apart.
+
+### Location trackers
+
+The Kurragömma glance works with anyone Home Assistant tracks. These integrations also say which way someone is going, which adds two states: On the Move and Lingering. Both were built from the integration's own code. Reports are welcome: see [testing an integration](#testing-an-integration).
+
+| Source | Integration | Tested |
+|---|---|---|
+| Proximity | Core | Partially verified |
+| iCloud3 | Custom | Partially verified |
 
 ### Testing an integration
 
