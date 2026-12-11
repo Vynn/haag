@@ -1461,6 +1461,10 @@ function glanceAlerts(manifest, config, name) {
   return out;
 }
 
+// Whether a glance is on, from its entry's `enabled`. The default glance and
+// Overview are unless turned off; the rest are off until turned on.
+const isOn = (name, def, enabled) => name === def || name === DEFAULT_GLANCE ? enabled !== false : enabled === true;
+
 const objectAt = (config, path) => { const v = valueAt(config, path); return v && typeof v === 'object' ? v : {}; };
 
 // All settings, checked.
@@ -1475,7 +1479,6 @@ function readSettings(config) {
     notice('info', `Alert settings under alerts.${name} have moved · ignored`, `glances.${name}.alerts`);
   }
   const def = get('default');
-  const on = name => get(`glances.${name}.enabled`);
   const outdoor = Object.fromEntries(['temperature', 'humidity', 'aqi', 'weather', 'moon']
     .map(k => [k, get(`providers.outdoor.${k}`)]).filter(([, v]) => v !== null));
   const floors = Object.fromEntries(Object.keys(objectAt(config, 'providers.floors')).map(id =>
@@ -1493,8 +1496,8 @@ function readSettings(config) {
   return {
     glances,
     def,
-    defOn: glances[def]?.enabled !== false,
-    order: Object.keys(glances).filter(n => NAME.test(n) && n !== def && glances[n]?.enabled === true && on(n)),
+    defOn: isOn(def, def, glances[def]?.enabled),
+    order: [...new Set([DEFAULT_GLANCE, ...Object.keys(glances)])].filter(n => NAME.test(n) && n !== def && isOn(n, def, glances[n]?.enabled)),
     cycle: get('cycle'),
     theme: get('theme'),
     easterEggs: get('easter_eggs'),
@@ -3554,7 +3557,7 @@ class HaagEditor extends HTMLElement {
       const glance = /^glances\.([^.]+)\.enabled$/.exec(name)?.[1];
       const v = valueAt(config, path);
       const unset = v == null || (Array.isArray(v) && !v.length);
-      const shown = glance ? (glance === def ? v !== false : v === true)
+      const shown = glance ? isOn(glance, def, v)
         : unset ? found[name] ?? optionAt(name)?.default ?? fallback : v;
       data[name] = toForm ? toForm(shown) : shown;
     }

@@ -934,5 +934,51 @@
     "On the Move"
    ]
   }
+ },
+ "Another default · Overview left alone": {
+  "turns": {
+   "running": [
+    "kurragoemma",
+    "sinnesro"
+   ],
+   "turns": [
+    "kurragoemma",
+    "sinnesro"
+   ],
+   "shows": [
+    "kurragoemma",
+    "sinnesro"
+   ]
+  }
+ },
+ "Another default · Overview turned on": {
+  "turns": {
+   "running": [
+    "kurragoemma",
+    "sinnesro"
+   ],
+   "turns": [
+    "kurragoemma",
+    "sinnesro"
+   ],
+   "shows": [
+    "kurragoemma",
+    "sinnesro"
+   ]
+  }
+ },
+ "Another default · Overview turned off": {
+  "turns": {
+   "running": [
+    "kurragoemma"
+   ],
+   "turns": [
+    "kurragoemma"
+   ],
+   "shows": [
+    "kurragoemma",
+    "kurragoemma"
+   ]
+  }
  }
 }

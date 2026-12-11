@@ -371,6 +371,7 @@ class SinnesroGlance extends HTMLElement {
     this.shadowRoot.querySelector('style').textContent = haag.layout.css;
     weather?.use(haag.draw);
     this._wx?.setVisible(haag.visible);
+    haag.request();   // always something to show: a turn of its own when another glance is the default
   }
 
   _icon(box, name) {

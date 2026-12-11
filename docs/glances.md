@@ -9,6 +9,7 @@ Håg is its own glanceable dashboard framework, built as a Home Assistant dashbo
 - **Workshop** (`verkstad`) also comes with Håg: 3D printers while they print, and for a while after a print ends, one at a time as [instances](#instances).
 - **Kurragömma** (`kurragoemma`) also comes with Håg: where everyone is, on a clock face with a hand for each person, for a while after someone arrives at or leaves a zone. It's an easter egg: it shows only while easter eggs are on.
 - **Other glances** are off until turned on. Once on, they run in the background and ask for the screen when they have something to show.
+- **Overview stays on** unless you turn it off: with another glance as the default, the two take turns.
 - **Taking turns:** glances with something to show take turns with the default glance, 30 seconds each. All are equal: none cuts in, and alerts bring up only the alert row.
 
 Håg's main file is the core. It draws the alert row and provides what glances share: discovery, alerts, the typeface, day and night colors, icons and the diagonal layout.
@@ -45,7 +46,8 @@ strategy:
 
 - One entry per glance, under its name. Glances take turns in the order they ask, after the default glance.
 - A glance with no entry, or with `enabled: false`, is off and isn't loaded. Built-in glances too.
-- `default` names any installed glance. The default glance is on unless its entry says `enabled: false`.
+- The default glance and Overview are the exceptions: with no entry they're on, and only `enabled: false` turns them off.
+- `default` names any installed glance.
 - `cycle` sets the seconds per turn, 10 to 60 (30 if left out), in YAML or the editor's General section.
 
 Shared settings are in [configuration](configuration.md).
@@ -208,10 +210,10 @@ An [instance](#instances) has a list of its own.
 
 ### Asking for the screen
 
-The default glance never asks. Other glances:
+The default glance doesn't have to ask: it always has a turn. Other glances:
 
 - `haag.request()`: something to show.
-- `haag.release()`: done.
+- `haag.release()`: done. A glance that always has something to show never calls it, as Overview doesn't.
 - `haag.visible`: whether the glance is on screen. A `haag-visible` event on the glance says when it changes; the glance pauses animation while hidden.
 
 Håg runs the turns:

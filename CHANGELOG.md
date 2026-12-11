@@ -16,6 +16,11 @@ A new glance, Kurragömma: where everyone is, on a clock face. A pre-release.
 ### Changed
 
 - People with no tracker no longer raise a setup warning while Kurragömma is on: they're shown there, as Being Cheeky.
+- With another glance as the default, Overview takes turns with it, unless you turn Overview off. To keep only your own default on screen, turn Overview off in the editor or with `glances.sinnesro.enabled: false`.
+
+### Fixed
+
+- Overview disappeared when another glance was the default. It counted as off without an entry of its own, and even turned on it never came up. Its switch in the editor now shows on unless it's turned off.
 
 ### Breaking
 

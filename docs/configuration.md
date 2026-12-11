@@ -56,7 +56,7 @@ strategy:
 | `default` | The glance shown when nothing else needs the screen, and first in the turns when something does. Overview (`sinnesro`) if left out. |
 | `cycle` | Seconds per turn when glances take turns, 10 to 60. 30 if left out. |
 | `easter_eggs` | `false` turns off the easter eggs in every glance. On if left out; a glance's own `easter_eggs` can still turn them off just for it. |
-| `glances.<name>.enabled` | `true` turns a glance on. Glances take turns in the order they ask, after the default glance. |
+| `glances.<name>.enabled` | `true` turns a glance on. Overview and the default glance are on unless it's `false`. Glances take turns in the order they ask, after the default glance. |
 | `glances.<name>.<setting>` | A glance's own settings. Each glance lists its own; in the editor, each glance has a section with its switch in the header. |
 | `glances.<name>.alerts.<alert>.enabled` | `false` turns off one of a glance's alerts. On if left out. |
 | `glances.<name>.alerts.<alert>.snooze` | Seconds a tap snoozes one of a glance's alerts, for those a tap can't dismiss. The glance's own default if left out. |

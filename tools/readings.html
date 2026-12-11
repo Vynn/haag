@@ -12,6 +12,7 @@
   compares what Håg shows, raises and keeps after each step with
   readings.json. A second house, made of zones, people and trackers, does
   the same for Kurragömma, its clock moving on between steps.
+  Last, dashboards with another default glance check whose turns there are.
 
   Run tools/dev-server.py, then open http://127.0.0.1:8117/tools/readings.html
   After an intended change, look over the new readings (the box at the
@@ -357,6 +358,22 @@
     await wait(800);
     const k = house._running.get('kurragoemma'), face = k?.el.shadowRoot.querySelector('.face');
     readings[`Kurragömma · ${name}`] = { kurragoemma: k ? { asks: !!k.wants, hands: face.getAttribute('aria-label').split('. '), sections: k.el._sect.map(s => s.name) } : null };
+  }
+
+  // ----- Another default glance: Overview takes turns with it unless turned off -----
+
+  house.remove();
+  for (const [name, entry] of [['left alone', {}], ['turned on', { sinnesro: { enabled: true } }], ['turned off', { sinnesro: { enabled: false } }]]) {
+    const other = (await Strategy.generate({ type: 'custom:haag', default: 'kurragoemma', glances: entry }, hassOf(now))).views[0].cards[0];
+    const el = document.createElement(other.type.replace('custom:', ''));
+    el.setConfig(other);
+    el.hass = hassOf(now);
+    document.getElementById('frame').append(el);
+    await wait(1500);
+    const turns = el._rotation(), first = el._showing;
+    el._schedule(1);   // the next turn
+    readings[`Another default · Overview ${name}`] = { turns: { running: [...el._running.keys()].sort(), turns, shows: [first, el._showing] } };
+    el.remove();
   }
 
   // ----- Compare -----
