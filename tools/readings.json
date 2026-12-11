@@ -980,5 +980,46 @@
     "kurragoemma"
    ]
   }
+ },
+ "The default loads late": {
+  "turns": {
+   "turns": [
+    "late700",
+    "sinnesro"
+   ],
+   "shows": [
+    "0.5 s: nothing yet",
+    "1.5 s: late700",
+    "2.8 s: late700",
+    "3.6 s: late700"
+   ]
+  }
+ },
+ "The default loads after the limit": {
+  "turns": {
+   "turns": [
+    "late3000",
+    "sinnesro"
+   ],
+   "shows": [
+    "0.5 s: nothing yet",
+    "1.5 s: nothing yet",
+    "2.8 s: sinnesro",
+    "3.6 s: sinnesro"
+   ]
+  }
+ },
+ "The default fails to load": {
+  "turns": {
+   "turns": [
+    "sinnesro"
+   ],
+   "shows": [
+    "0.5 s: sinnesro",
+    "1.5 s: sinnesro",
+    "2.8 s: sinnesro",
+    "3.6 s: sinnesro"
+   ]
+  }
  }
 }

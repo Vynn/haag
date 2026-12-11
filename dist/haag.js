@@ -869,6 +869,7 @@ const DEFAULT_GLANCE = 'sinnesro';
 const CYCLE = 30;           // seconds per turn when glances take turns (10–60)
 const INSTANCES_MAX = 3;    // instances of one glance, sharing its turn
 const STARTUP_LIMIT = 60;   // seconds before an empty screen turns critical
+const DEFAULT_WAIT = 2000;  // ms the first turn is kept for the default glance while it loads
 const SPLIT_ANGLE = 45;     // the diagonal, from horizontal
 const NAME = /^[a-z][a-z0-9_-]*$/;
 const THEMES = ['auto', 'dark', 'light'];   // auto follows the sun
@@ -1866,6 +1867,7 @@ class HaagHost extends HTMLElement {
     clearTimeout(this._clockTimer);
     clearTimeout(this._turnTimer);
     clearTimeout(this._slotTimer);
+    clearTimeout(this._waitTimer);
     clearTimeout(this._limitTimer);
     clearTimeout(this._countTimer);
     clearTimeout(this._alertTimer);
@@ -1874,7 +1876,7 @@ class HaagHost extends HTMLElement {
     clearTimeout(this._snoozeTimer);
     if (this._undoing) this._confirmed();
     this._resize?.disconnect();
-    this._turnTimer = this._slotTimer = null;
+    this._turnTimer = this._slotTimer = this._waitTimer = null;
     this._countTimer = null;
     this._alertTimer = null;
   }
@@ -2265,6 +2267,7 @@ class HaagHost extends HTMLElement {
   _schedule(move = 0) {
     if (!this._settings) return;
     const turns = this._rotation();
+    if (typeof move !== 'string' && this._awaitsDefault(turns)) return this._updateAlert();
     const cur = this._showing;
     const stays = this._running.has(cur) && (turns.includes(cur) || cur === this._visit);
     let next = cur;
@@ -2294,6 +2297,15 @@ class HaagHost extends HTMLElement {
     }
     if (!turned) this._armSlot(shown);
     this._updateAlert();
+  }
+
+  // The first turn after a load is the default glance's: one ready sooner
+  // waits until it loads or fails, for DEFAULT_WAIT at most.
+  _awaitsDefault(turns) {
+    const { def, defOn } = this._settings;
+    if (this._ready || this._waited || !defOn || !turns.length || turns.includes(def) || this._failed.has(def)) return false;
+    this._waitTimer ??= setTimeout(() => { this._waited = true; this._schedule(); }, DEFAULT_WAIT);
+    return true;
   }
 
   _armTurn(ms) {

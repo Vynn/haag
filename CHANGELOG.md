@@ -21,6 +21,7 @@ A new glance, Kurragömma: where everyone is, on a clock face. A pre-release.
 ### Fixed
 
 - Overview disappeared when another glance was the default. It counted as off without an entry of its own, and even turned on it never came up. Its switch in the editor now shows on unless it's turned off.
+- After a load, the default glance comes first. The first turn used to go to whichever glance was ready soonest. Now the others wait for the default to load, up to 2 seconds.
 
 ### Breaking
 

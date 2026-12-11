@@ -219,6 +219,7 @@ The default glance doesn't have to ask: it always has a turn. Other glances:
 Håg runs the turns:
 
 - **Order:** the default glance, then the glances asking, in the order they asked, `cycle` seconds each. With nothing else asking, the default glance shows alone.
+- **After a load:** the first turn is the default glance's. A glance that's ready sooner waits until the default loads or fails, 2 seconds at most.
 - **Joining:** a glance that asks joins at the back, once the glance on screen has had a full turn. Asking again while asking keeps its place.
 - **Leaving:** a glance that releases leaves at once, and the next one gets a full turn.
 - **Timing is Håg's:** a glance only says whether it has something to show.

@@ -52,10 +52,10 @@ An update then fetches them again only when their tag changes. Today these are t
 
 The readings check runs Håg on a stand-in Home Assistant kept in the page: a small house, one machine for each appliance integration and one printer for each printer integration. It steps their states through a few cycles and compares what Håg shows, raises and keeps after each step with `tools/readings.json`.
 
-A second stand-in, with made-up zones, people and trackers, does the same for Kurragömma: where each hand points, the sections on the face, and whether it asks for the screen. Last, dashboards with another default glance check whose turns there are.
+A second stand-in, with made-up zones, people and trackers, does the same for Kurragömma: where each hand points, the sections on the face, and whether it asks for the screen. Last, dashboards with another default glance check whose turns there are, and which glance comes first when the default is slow or fails to load.
 
 1. Start the local server, as above.
-2. Open `http://127.0.0.1:8117/tools/readings.html`. After about 35 seconds it says whether every reading matches, and lists those that don't. Keep its tab in front until then: a tab in the background doesn't lay out, so a reading can differ.
+2. Open `http://127.0.0.1:8117/tools/readings.html`. After about 50 seconds it says whether every reading matches, and lists those that don't. Keep its tab in front until then: a tab in the background doesn't lay out, so a reading can differ.
 
 - It reaches no real Home Assistant, runs at fixed times, and keeps Håg's browser storage to itself.
 - After an intended change, look over the new readings (the box at the bottom of the page) and save them as `tools/readings.json`.

@@ -12,7 +12,8 @@
   compares what Håg shows, raises and keeps after each step with
   readings.json. A second house, made of zones, people and trackers, does
   the same for Kurragömma, its clock moving on between steps.
-  Last, dashboards with another default glance check whose turns there are.
+  Last, dashboards with another default glance check whose turns there are
+  and which comes first.
 
   Run tools/dev-server.py, then open http://127.0.0.1:8117/tools/readings.html
   After an intended change, look over the new readings (the box at the
@@ -373,6 +374,31 @@
     const turns = el._rotation(), first = el._showing;
     el._schedule(1);   // the next turn
     readings[`Another default · Overview ${name}`] = { turns: { running: [...el._running.keys()].sort(), turns, shows: [first, el._showing] } };
+    el.remove();
+  }
+
+  // The first turn is the default's, though Overview is ready sooner: it waits
+  // up to 2 s, and not at all for one that fails.
+  for (const [name, ms] of [['loads late', 700], ['loads after the limit', 3000], ['fails to load', 0]]) {
+    const id = `late${ms}`, element = `late-${ms}`;
+    window.haagGlances.push({
+      manifest: { format: 'haag-glance/v1', name: id, element, title: 'Late', version: '1' }, url: location.href,
+      async load() {
+        await wait(ms);
+        if (!ms) throw new Error('meant to fail');
+        customElements.define(element, class extends HTMLElement {});
+      },
+    });
+    const other = (await Strategy.generate({ type: 'custom:haag', default: id }, hassOf(now))).views[0].cards[0];
+    const el = document.createElement(other.type.replace('custom:', '')), shows = [];
+    el.setConfig(other);
+    el.hass = hassOf(now);
+    document.getElementById('frame').append(el);
+    for (const [gap, at] of [[500, .5], [1000, 1.5], [1300, 2.8], [800, 3.6]]) {
+      await wait(gap);
+      shows.push(`${at} s: ${el._showing ?? 'nothing yet'}`);
+    }
+    readings[`The default ${name}`] = { turns: { turns: el._rotation(), shows } };
     el.remove();
   }
 
