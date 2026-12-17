@@ -1,6 +1,6 @@
 /*
   Kurragömma glance: where everyone is, on a clock face. A hand for each
-  person points at a zone, or at one of four states between zones. It asks
+  person points at a zone, or at one of five states between zones. It asks
   for the screen for a while after someone arrives at or leaves a zone.
   Reads zones and people, and direction of travel from Home Assistant's
   Proximity and iCloud3 where there is one.
@@ -16,10 +16,12 @@ const MINUTE = 60 * 1000, DAY = 24 * 60 * MINUTE;
 const ASK = 10 * MINUTE;      // on screen after an arrival or departure
 const LINGER = 30 * MINUTE;   // stopped outside every zone for this long
 const VISITS = 10 * DAY;      // how far back a visit counts; the recorder's default
+const FAR = 150;              // km from Home past which someone outside every zone is Wayward; iCloud3's FarAway line
 
 const HOME = 'zone.home';
-// The states, clockwise after the zones, so On the Move ends beside Home.
-const STATES = { cheeky: 'Being Cheeky', wander: 'Wandering', linger: 'Lingering', move: 'On the Move' };
+// The states, clockwise after the zones, so Wayward follows the farthest and
+// On the Move ends beside Home.
+const STATES = { wayward: 'Wayward', cheeky: 'Being Cheeky', wander: 'Wandering', linger: 'Lingering', move: 'On the Move' };
 // Words for icons, for zones that share one. The house is left out: "Homes"
 // would be wrong.
 const ICONS = { 'mdi:school': 'School', 'mdi:briefcase': 'Work', 'mdi:office-building': 'Work', 'mdi:store': 'Shop', 'mdi:cart': 'Shop',
@@ -85,13 +87,19 @@ function findDirections(hass, entities, people) {
   }));
 }
 
-// What someone outside every zone is doing: { key, until }, `until` being
-// when a stop becomes lingering. iCloud3 says FarAway, not which way, for
-// someone moving over 150 km from home.
+// Outside every zone and past the line, by the person's coordinates, or by
+// iCloud3 without them: it says FarAway past 150 km, moving or not.
+function isFar(hass, id, { icloud3 }) {
+  const km = distance(hass.states[HOME]?.attributes, hass.states[id]?.attributes);
+  return km < Infinity ? km > FAR : icloud3.some(s => hass.states[s]?.state === 'FarAway');
+}
+
+// What someone outside every zone, and short of the line, is doing:
+// { key, until }, `until` being when a stop becomes lingering.
 function travel(hass, id, { proximity, icloud3 }, now) {
   const states = ids => ids.map(s => hass.states[s]).filter(Boolean);
   const px = states(proximity), ic = states(icloud3).map(s => s.state);
-  if (px.some(s => ['towards', 'away_from'].includes(s.state)) || ic.some(s => /^(Towards|AwayFrom|FarAway)/.test(s))) return { key: 'move' };
+  if (px.some(s => ['towards', 'away_from'].includes(s.state)) || ic.some(s => /^(Towards|AwayFrom)/.test(s))) return { key: 'move' };
   if (ic.includes('inStatZone')) return { key: 'linger' };
   // A stop starts outside the zones: not while they were still in one.
   const left = Date.parse(hass.states[id].last_changed);
@@ -205,11 +213,13 @@ class Kurragoemma extends HTMLElement {
   }
 
   // The sections, clockwise from Home: the zones by distance, then the
-  // states this household can show. Past what fits, the zones visited
-  // longest ago hide, the nearest first on a tie; one someone is in never does.
+  // states this household can show, and any someone is in. Past what fits,
+  // the zones visited longest ago hide, the nearest first on a tie; one
+  // someone is in never does.
   _sections(zones, here, now) {
     const tracked = Object.values(this._dirs).some(d => d.proximity.length || d.icloud3.length);
-    const states = Object.keys(STATES).filter(k => tracked || k === 'cheeky' || k === 'wander' || here.has(k));
+    const shows = { wayward: this._gps, cheeky: true, wander: true, linger: tracked, move: tracked };
+    const states = Object.keys(STATES).filter(k => shows[k] || here.has(k));
     const room = sectionsFor(this._face.px, states.map(k => STATES[k])) - 1 - states.length;
     const all = group(zones).map(g => ({ ...g, now: g.zones.some(z => here.has(z)), seen: this._visited(g, zones, now) }))
       .sort((a, b) => b.now - a.now || b.seen - a.seen || b.km - a.km);
@@ -221,6 +231,8 @@ class Kurragoemma extends HTMLElement {
     const hass = this._hass, haag = this._haag;
     if (!hass || !haag || !this._dirs) return;
     const now = Date.now(), zones = readZones(hass, this._watched), ids = haag.providers.people.ids;
+    // Wayward stays on the face once a GPS tracker has been seen.
+    this._gps ||= ids.some(id => (hass.states[id]?.attributes.device_trackers ?? []).some(t => hass.states[t]?.attributes.source_type === 'gps'));
     let next = Infinity, moved = false;
     const people = ids.map(id => {
       const { at, odd } = locate(hass, id);
@@ -232,7 +244,8 @@ class Kurragoemma extends HTMLElement {
         moved ||= !!was && !!zone && was !== zone;
         this._last.set(id, zone);
       }
-      const t = at === 'out' ? travel(hass, id, this._dirs[id], now) : { key: at === null ? 'cheeky' : isStationary(at) ? 'linger' : at };
+      const t = zone === 'out' && isFar(hass, id, this._dirs[id]) ? { key: 'wayward' }
+        : at === 'out' ? travel(hass, id, this._dirs[id], now) : { key: at === null ? 'cheeky' : isStationary(at) ? 'linger' : at };
       if (t.until > now) next = Math.min(next, t.until);
       return { id, name: hass.states[id]?.attributes.friendly_name ?? id.slice(7), color: haag.colorOf(id) ?? 'var(--brass)', key: t.key };
     });

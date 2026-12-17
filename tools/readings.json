@@ -601,6 +601,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -625,6 +626,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -649,6 +651,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -673,6 +676,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -697,6 +701,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -721,6 +726,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -745,6 +751,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -769,6 +776,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -793,6 +801,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -817,6 +826,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -831,7 +841,7 @@
     "Alex: Office",
     "Kim Ek: Lingering",
     "Robin: Being Cheeky",
-    "Sam: On the Move"
+    "Sam: Wayward"
    ],
    "sections": [
     "Home",
@@ -841,6 +851,82 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Sam stops far away, in a stationary zone": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Lingering",
+    "Robin: Being Cheeky",
+    "Sam: Wayward"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Wayward",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Kim drives off, short of the line": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: On the Move",
+    "Robin: Being Cheeky",
+    "Sam: Wayward"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Wayward",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · Kim passes the line, by coordinates alone": {
+  "kurragoemma": {
+   "asks": false,
+   "hands": [
+    "Alex: Office",
+    "Kim Ek: Wayward",
+    "Robin: Being Cheeky",
+    "Sam: Wayward"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Market",
+    "Office",
+    "Park",
+    "Hillcrest",
+    "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -855,7 +941,7 @@
     "Alex: Office",
     "Kim Ek: Park",
     "Robin: Wandering",
-    "Sam: On the Move"
+    "Sam: Wayward"
    ],
    "sections": [
     "Home",
@@ -865,6 +951,7 @@
     "Park",
     "Hillcrest",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -879,13 +966,13 @@
     "Alex: Office",
     "Kim Ek: Park",
     "Robin: Wandering",
-    "Sam: On the Move"
+    "Sam: Wayward"
    ],
    "sections": [
     "Home",
-    "School",
     "Office",
     "Park",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -893,20 +980,20 @@
    ]
   }
  },
- "Kurragömma · Someone arrives at a hidden zone": {
+ "Kurragömma · Someone arrives at a hidden zone past the line": {
   "kurragoemma": {
    "asks": true,
    "hands": [
     "Alex: Cabin",
     "Kim Ek: Park",
     "Robin: Wandering",
-    "Sam: On the Move"
+    "Sam: Wayward"
    ],
    "sections": [
     "Home",
-    "Office",
     "Park",
     "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",
@@ -921,13 +1008,53 @@
     "Alex: Cabin",
     "Kim Ek: Park",
     "Robin: Wandering",
-    "Sam: On the Move"
+    "Sam: Wayward"
    ],
    "sections": [
     "Home",
-    "Office",
     "Park",
     "Cabin",
+    "Wayward",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · No GPS tracker, nobody far away": {
+  "kurragoemma": {
+   "hands": [
+    "Alex: Cabin",
+    "Kim Ek: Park",
+    "Robin: Wandering",
+    "Sam: School"
+   ],
+   "sections": [
+    "Home",
+    "School",
+    "Park",
+    "Cabin",
+    "Being Cheeky",
+    "Wandering",
+    "Lingering",
+    "On the Move"
+   ]
+  }
+ },
+ "Kurragömma · No GPS tracker, Sam far away": {
+  "kurragoemma": {
+   "hands": [
+    "Alex: Cabin",
+    "Kim Ek: Park",
+    "Robin: Wandering",
+    "Sam: Wayward"
+   ],
+   "sections": [
+    "Home",
+    "Park",
+    "Cabin",
+    "Wayward",
     "Being Cheeky",
     "Wandering",
     "Lingering",

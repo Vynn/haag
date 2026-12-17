@@ -124,16 +124,17 @@ What's on its face comes from Home Assistant, so that's where to change it:
 - **Zones share a section** when they have the same name, or icons that mean the same: `mdi:school` (School), `mdi:briefcase` and `mdi:office-building` (Work), `mdi:store` and `mdi:cart` (Shop), `mdi:dumbbell` and `mdi:weight-lifter` (Gym). To keep one apart, change its name or icon, or add a Proximity entry for it. The entry has to keep the zone's name.
 - **On a small screen,** or past 12 sections, the zones nobody has been in for longest are left out, going back ten days. A zone someone is in always shows.
 
-Between zones, people are in one of four states:
+Between zones, people are in one of five states:
 
 | State | When |
 |---|---|
+| Wayward | Outside every zone and more than 150 km from Home, moving or not. |
 | On the Move | Proximity says they're going towards or away from its zone, or iCloud3 says so. |
 | Lingering | Stopped outside every zone: for 30 minutes by Proximity, or as soon as iCloud3 says so. |
 | Wandering | Outside every zone otherwise. |
 | Being Cheeky | Home Assistant doesn't know where they are. |
 
-On the Move and Lingering are on the face only with Proximity or iCloud3.
+On the Move and Lingering are on the face only with Proximity or iCloud3. Wayward is on the face once anyone has a GPS tracker, such as a phone; without one, only while someone is Wayward.
 
 ## Day and night
 

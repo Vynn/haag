@@ -308,15 +308,16 @@
   zone('hillcrest', 'Hillcrest', 'school', 12);                                              // the same icon, but with a Proximity entry
   zone('market', 'Market', 'store', 3); zone('office', 'Office', 'briefcase', 4);
   zone('park', 'Park', 'tree', 6); zone('park_2', 'park ', 'pine-tree', 7);                  // share a name
-  zone('cabin', 'Cabin', 'home', 140);
+  zone('cabin', 'Cabin', 'home', 160);                                                        // past the line
   zone('depot', 'Depot', 'truck', 5, { passive: true });
   zone('ic3_stationary_1', 'StatZon1', 'numeric-1-circle', 30);
+  zone('ic3_stationary_2', 'StatZon2', 'numeric-2-circle', 2500);
   // Alex and Kim: Proximity, one tracked as a person, one by a tracker that
   // isn't in the registry. Sam: iCloud3. Robin: no tracker, linked to Alex.
   add('person.alex', 'person', 'home', { device_trackers: [] }, { name: 'Alex', id: 'reg-alex' });
   add('person.kim', 'person', 'not_home', { device_trackers: ['device_tracker.kim_phone'] }, { name: 'Kim Ek' });
   add('person.robin', 'person', 'unknown', { device_trackers: [] }, { name: 'Robin' });
-  add('device_tracker.sam_phone', 'icloud3', 'Northside', {}, { uid: 'icloud3_sam_phone' });
+  add('device_tracker.sam_phone', 'icloud3', 'Northside', { source_type: 'gps' }, { uid: 'icloud3_sam_phone' });
   add('person.sam', 'person', 'Northside', { device_trackers: ['device_tracker.sam_phone'] }, { name: 'Sam' });
   add('sensor.alex_direction', 'proximity', 'arrived', {}, { tk: 'dir_of_travel', uid: 'e1_reg-alex_dir_of_travel' });
   add('sensor.kim_direction', 'proximity', 'stationary', {}, { tk: 'dir_of_travel', uid: 'e1_device_tracker.kim_phone_dir_of_travel' });
@@ -340,9 +341,12 @@
     ['Sam stops outside every zone, by iCloud3', 11, { 'person.sam': 'StatZon1', 'sensor.sam_phone_dir_of_travel': 'inStatZone' }],
     ['Sam travels on', 11, { 'person.sam': 'not_home', 'sensor.sam_phone_dir_of_travel': 'TowardsHome' }],
     ['Sam is far from home, by iCloud3', 0, { 'sensor.sam_phone_dir_of_travel': 'FarAway' }],
+    ['Sam stops far away, in a stationary zone', 1, { 'person.sam': ['StatZon2', { latitude: 2500 * KM, longitude: 0 }], 'sensor.sam_phone_dir_of_travel': 'inStatZone' }],
+    ['Kim drives off, short of the line', 1, { 'person.kim': ['not_home', { latitude: 149 * KM, longitude: 0 }], 'sensor.kim_direction': 'away_from' }],
+    ['Kim passes the line, by coordinates alone', 1, { 'person.kim': ['not_home', { latitude: 151 * KM, longitude: 0 }] }],
     ['Kim is in one of two parks, Robin in a passive zone', 1, { 'person.kim': ['Park', { in_zones: ['zone.park_2'] }], 'person.robin': 'Depot' }],
     ['On a small screen, zones hide', 0, () => Object.assign(document.getElementById('frame').style, { width: '320px', height: '320px' })],
-    ['Someone arrives at a hidden zone', 1, { 'person.alex': 'Cabin' }],
+    ['Someone arrives at a hidden zone past the line', 1, { 'person.alex': ['Cabin', { latitude: 160 * KM, longitude: 0 }] }],
     ['Easter eggs are off', 0, () => house.setConfig({ ...home, easter_eggs: false })],
   ];
   const home = (await Strategy.generate({ type: 'custom:haag', glances: { kurragoemma: { enabled: true } }, providers: { people: { links: { 'person.robin': 'person.alex' } } } }, hassOf(now))).views[0].cards[0];
@@ -361,9 +365,26 @@
     readings[`Kurragömma · ${name}`] = { kurragoemma: k ? { asks: !!k.wants, hands: face.getAttribute('aria-label').split('. '), sections: k.el._sect.map(s => s.name) } : null };
   }
 
+  // Without a GPS tracker, Wayward is on the face only while someone is.
+  house.remove();
+  apply({ 'device_tracker.sam_phone': ['Northside', { source_type: 'router' }], 'person.sam': ['Northside', { latitude: 2 * KM, longitude: 0 }],
+    'sensor.sam_phone_dir_of_travel': 'inZone' });
+  const bare = document.createElement(home.type.replace('custom:', ''));
+  bare.setConfig(home);
+  bare.hass = hassOf(now);
+  document.getElementById('frame').append(bare);
+  await wait(1500);
+  for (const [name, changes] of [['nobody far away', {}], ['Sam far away', { 'person.sam': ['not_home', { latitude: 400 * KM, longitude: 0 }], 'sensor.sam_phone_dir_of_travel': 'FarAway' }]]) {
+    apply(changes);
+    bare.hass = hassOf(now);
+    await wait(800);
+    const k = bare._running.get('kurragoemma'), face = k?.el.shadowRoot.querySelector('.face');
+    readings[`Kurragömma · No GPS tracker, ${name}`] = { kurragoemma: k ? { hands: face.getAttribute('aria-label').split('. '), sections: k.el._sect.map(s => s.name) } : null };
+  }
+  bare.remove();
+
   // ----- Another default glance: Overview takes turns with it unless turned off -----
 
-  house.remove();
   for (const [name, entry] of [['left alone', {}], ['turned on', { sinnesro: { enabled: true } }], ['turned off', { sinnesro: { enabled: false } }]]) {
     const other = (await Strategy.generate({ type: 'custom:haag', default: 'kurragoemma', glances: entry }, hassOf(now))).views[0].cards[0];
     const el = document.createElement(other.type.replace('custom:', ''));

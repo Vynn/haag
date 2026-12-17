@@ -8,9 +8,10 @@ A new glance, Kurragömma: where everyone is, on a clock face. A pre-release.
 
 ### Added
 
-- Kurragömma glance (`kurragoemma`), built in and off until turned on: a painted clock with a hand for each person, in their color, pointing at the zone they're in or at a state in between: On the Move, Lingering, Wandering or Being Cheeky. It takes turns on the screen for ten minutes after someone arrives at or leaves a zone. It's an easter egg, so it shows only while easter eggs are on. See [configuration](docs/configuration.md#glances).
+- Kurragömma glance (`kurragoemma`), built in and off until turned on: a painted clock with a hand for each person, in their color, pointing at the zone they're in or at a state in between: Wayward, On the Move, Lingering, Wandering or Being Cheeky. It takes turns on the screen for ten minutes after someone arrives at or leaves a zone. It's an easter egg, so it shows only while easter eggs are on. See [configuration](docs/configuration.md#glances).
 - Its face is drawn from your own zones. Home is at the top and the others follow by distance; zones with the same name or kind share a place, and when there are more than fit, those nobody has visited for longest are left out.
 - On the Move and Lingering come from Home Assistant's Proximity integration or from iCloud3. Without either, people outside every zone are Wandering.
+- Wayward is for anyone outside every zone more than 150 km from home, moving or not: away on a trip, say. It's on the face whenever someone has a GPS tracker.
 - For development, the readings check also runs a made-up household for this glance. See [development](docs/development.md#readings-check).
 
 ### Changed
